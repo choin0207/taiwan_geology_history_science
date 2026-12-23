@@ -35,13 +35,16 @@ def rf(d):
 _rf=rf
 def rf(d):
     _rf(d)
+    # 兩篇學位論文原本互相連錯,依摘要頁的題名與年份改正
+    d['thesis_tailuko2015']=dict(citation='Huang, Y.-C. (2015). Detrital zircon U-Pb geochronology constraint on the formation age of the Tananao Schist and tectonic implication, Taiwan. 國立臺灣大學學位論文(片麻岩 90-86 Ma);僅讀摘要。',url_or_doi='https://scholars.lib.ntu.edu.tw/entities/publication/699fa488-9d32-4f92-85c2-86fb869176b4',verified=False)
+    d['thesis_tailuko2016']=dict(citation='Hung, C.-C. (2016). Geochemical and zircon U-Pb dating analysis of metamagmatic rocks constraint on the age and tectonic implication of Tananao Schist, Taiwan. 國立臺灣大學學位論文(變質基性岩);僅讀摘要。',url_or_doi='https://scholars.lib.ntu.edu.tw/entities/publication/761b35b9-c31c-409c-9a17-d95f1df9a44f',verified=False)
     d['chen2014shan']=dict(citation='Chen, C.-T., Lee, J.-C., Chan, Y.-C., Lu, C.-Y., Teng, L. S. (2014). Elucidating the geometry of the active Shanchiao Fault in the Taipei metropolis, northern Taiwan, and the reactivation relationship with preexisting orogen structures. Tectonics.',url_or_doi='https://doi.org/10.1002/2013TC003502',verified=True)
     d['chu1998']=dict(citation='Chu, C. J., Lee, C. T., Teng, L. S. (1998). Structural features and Quaternary tectonics of the Chinshan Fault, northern Taiwan. J. Geol. Soc. China, 41(1), 25-42;僅讀摘要。',url_or_doi='https://scholars.ncu.edu.tw/en/publications/structural-features-and-quaternary-tectonics-of-the-chinshan-faul/',verified=False)
     d['chen2001guishan']=dict(citation='Chen, Y.-G., Wu, W.-S., Chen, C.-H., Liu, T.-K. (2001). A date for volcanic eruption inferred from a siltstone xenolith. Quaternary Science Reviews, 20(5-9), 869-873.',url_or_doi='https://basin.earth.ncu.edu.tw/download/north_off_taiwan/ChenYG_etal_2001_Quarternary%20Science%20Reviews_A%20date%20for%20volcanic%20eruption%20inferred%20from%20a%20siltstone%20xenolith.pdf',verified=True)
     d['lym_guishan']=dict(citation='蘭陽博物館電子報第 20 期,龜山島海域地質。引陳于高、吳文雄、劉聰桂、陳正宏(1998)全新世之火山島-龜山島',url_or_doi='https://www.lym.gov.tw/ch/collection/epaper/epaper-detail/138041f0-1180-11ea-8482-2760f1289ae7/',verified=True)
     d['hsieh2011meixi']=dict(citation='謝凱旋、洪崇勝、陳勉銘、游能悌(2011)臺灣中部地區佳陽層、眉溪砂岩中段與廬山層底部之化石研究:雪山山脈南段東翼地層的年代制約。經濟部中央地質調查所特刊,第 25 號,133-166 頁',url_or_doi='https://twgeoref.gsmma.gov.tw/GipOpenWeb/imgAction?f=/2011/20118563/0133.pdf',verified=True)
     d['chou2019meixi']=dict(citation='周稟珊、林啟文、張育仁(2019)臺灣中部濁水溪上游所謂「眉溪砂岩」的研究。經濟部中央地質調查所特刊,第 34 號,25-52 頁',url_or_doi='https://twgeoref.gsmma.gov.tw/GipOpenWeb/imgAction?f=/2019/201914250/f1611049861891.pdf',verified=True)
-    d['lee1997lishan']=dict(citation='Lee, J.-C., Angelier, J., Chu, H.-T. (1997). Polyphase history and kinematics of a complex major fault zone in the northern Taiwan mountain belt: the Lishan Fault. Tectonophysics, 274, 97-115.',url_or_doi='https://idv.sinica.edu.tw/jclee/Lishan_Tectonophy1997_b.pdf',verified=True)
+    d['lee1997lishan']=dict(citation='Lee, J.-C., Angelier, J., Chu, H.-T. (1997). Polyphase history and kinematics of a complex major fault zone in the northern Taiwan mountain belt: the Lishan Fault. Tectonophysics, 274, 97-115.',url_or_doi='https://doi.org/10.1016/S0040-1951(96)00300-9',verified=True)
     d['gsmma_wujie']=dict(citation='經濟部(2016)地質遺跡地質敏感區劃定計畫書 H0014 南投縣武界褶皺構造與曲流峽谷',url_or_doi='https://www.gsmma.gov.tw/uploads/1695373052512lE7HuYHB.pdf',verified=True)
 data('refs',rf)
 def ev(d):

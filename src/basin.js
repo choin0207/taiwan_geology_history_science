@@ -153,7 +153,7 @@ const BASIN = (() => {
       if (TS.F[id]) { const b = h('button', 'btn', '在地層對比中看它'); b.type = 'button'; b.addEventListener('click', () => TS.select(id, { scroll: true })); t.append(b); }
       det.replaceChildren(m, t);
     };
-    const src = h('p', 'bx-note', '依據:'); [['Chen 等 2014,山腳斷層幾何', 'https://idv.sinica.edu.tw/jclee/ChenCT-ShanchiaoFaultGeometry-Tectonics2014.pdf'], ['Teng 等 2001,台北盆地成因', 'https://homepage.ntu.edu.tw/~tengls/document/Teng-LS_2001.pdf'], ['Chu 等 1998,金山斷層', 'https://scholars.ncu.edu.tw/en/publications/structural-features-and-quaternary-tectonics-of-the-chinshan-faul/']].forEach(([t, u], i) => { const a = h('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; src.append(i ? '、' : '', a); });
+    const src = h('p', 'bx-note', '依據:'); [['Chen 等 2014,山腳斷層幾何', 'https://doi.org/10.1002/2013TC003502'], ['Teng 等 2001,台北盆地成因', 'https://homepage.ntu.edu.tw/~tengls/document/Teng-LS_2001.pdf'], ['Chu 等 1998,金山斷層', 'https://scholars.ncu.edu.tw/en/publications/structural-features-and-quaternary-tectonics-of-the-chinshan-faul/']].forEach(([t, u], i) => { const a = h('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; src.append(i ? '、' : '', a); });
     node.append(tabs, tx, rs, zb, h('p', 'bx-t bs-ut', '台北盆地的五個地層單位(由上往下,點一格看說明)'), ut, h('p', 'bx-note', '東西向示意剖面,垂直方向誇大,所以低角度斷層看起來比實際陡。金山斷層在台北盆地西緣這一段,文獻多稱新莊斷層。深度取盆地最深的西北角:總厚約 670 公尺,松山層與景美層有鑽井數字,五股層與板橋層的分界是示意分配。'), src);
     go(0); pick('tertiary'); if (want) { pick(want); want = null; } else { cancelAnimationFrame(raf); cur = null; go(0); } return node;
   };

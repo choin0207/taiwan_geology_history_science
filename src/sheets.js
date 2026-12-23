@@ -91,7 +91,7 @@
   };
   const env = [['張裂期', '辮狀河、湖泊、沼澤', '白冷層、達見砂岩、四稜砂岩下部', 'bailing', 1], ['漸新世早期', '北段是河口、潮道、封閉海灣;南段是濱海到陸棚淺海', '四稜砂岩、眉溪砂岩', 'siling', .8], ['漸新世晚期', '陸棚到陸坡上緣', '乾溝層、大桶山層', 'datongshan', .35], ['中新世,更外側', '陸坡到深海', '廬山層(屬脊梁山脈)', 'lushan', .05]];
   // 點開才看的補充:名詞解釋與眉溪砂岩的文獻整理
-  const LEE = 'https://idv.sinica.edu.tw/jclee/Lishan_Tectonophy1997_b.pdf', WUJIE = 'https://www.gsmma.gov.tw/uploads/1695373052512lE7HuYHB.pdf', LAND = 'https://landscape.forest.gov.tw/Front/land_search/Landscape.aspx?id=kVsq7hIIvoI%3D&Sn=';
+  const LEE = 'https://doi.org/10.1016/S0040-1951(96)00300-9', WUJIE = 'https://www.gsmma.gov.tw/uploads/1695373052512lE7HuYHB.pdf', LAND = 'https://landscape.forest.gov.tw/Front/land_search/Landscape.aspx?id=kVsq7hIIvoI%3D&Sn=';
   const more = (t, ...k) => h('details', { class: 'x-more' }, h('summary', { text: t }), h('div', {}, k)), P = t => h('p', { class: 'x-p', text: t });
   const table = (head, rows) => h('div', { class: 'x-scroll', tabindex: '0', role: 'group', 'aria-label': head.join('、') }, h('table', { class: 'x-tb' }, h('thead', {}, h('tr', {}, head.map(c => h('th', { scope: 'col', text: c })))), h('tbody', {}, rows.map(([a, b]) => h('tr', {}, h('th', { scope: 'row', text: a }), h('td', { text: b }))))));
   const turb = more('名詞解釋：什麼是濁流岩？', P('濁流岩（Turbidite），又稱濁積岩。'), P('當大量泥沙懸浮在水中，混濁的水比周圍的水更重，就會沿著水下斜坡往下流，形成濁流。'), P('水流減慢後，較粗的砂粒通常先沉下來，較細的泥粒接著沉積。經過壓密與固結，就形成濁流岩。'), P('因此，濁流岩常能看到下粗上細的構造，地質學家稱為粒級層理。'));
@@ -116,7 +116,7 @@
       { k: 'B', t: 'B 隱沒帶後方裂開', p: '古南海向北隱沒，或同時向南、向北隱沒。位於隱沒帶上方的板塊受到拉張，南海在後方張開。這種作用稱為弧後張裂。' },
       { k: 'C', t: 'C 印度撞上亞洲，擠動中南半島', p: '印度撞上亞洲，中南半島沿著紅河斷層被擠向東南，旁邊因而拉出空間，讓南海張開。' }].map(model)),
     h('h3', { class: 'x-h', text: '哪一種解釋比較符合地質紀錄？' }), h('p', { class: 'x-p', text: 'Chang 與 Pubellier（2023）比對三段盆地的形成時間後，認為南海是在受古南海拖動的下沉板塊上張開的，與模型 A 最接近。不過，南海究竟為什麼張開，目前仍有爭議。' }),
-    src([['Chang & Pubellier 2023', 'https://comptes-rendus.academie-sciences.fr/geoscience/articles/10.5802/crgeos.232/'], ['Sorkhabi 2013', 'https://geoexpro.com/the-south-china-sea-enigma/'], ['Huang 等 2012', 'https://link.springer.com/content/pdf/10.1007/s11434-012-5349-y.pdf'], ['Lin 等 2003', 'https://basin.earth.ncu.edu.tw/publications/papers/Lin_etal_2003_BR.pdf'], ['Lee 等 1997（梨山斷層）', LEE], ['武界地質敏感區劃定計畫書', WUJIE]]));
+    src([['Chang & Pubellier 2023', 'https://comptes-rendus.academie-sciences.fr/geoscience/articles/10.5802/crgeos.232/'], ['Sorkhabi 2013', 'https://geoexpro.com/the-south-china-sea-enigma/'], ['Huang 等 2012', 'https://doi.org/10.1007/s11434-012-5349-y'], ['Lin 等 2003', 'https://basin.earth.ncu.edu.tw/publications/papers/Lin_etal_2003_BR.pdf'], ['Lee 等 1997（梨山斷層）', LEE], ['武界地質敏感區劃定計畫書', WUJIE]]));
   show(0);
 
   /* ---------- A3 南北隱沒極性 ---------- */
