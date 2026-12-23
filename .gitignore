@@ -1,0 +1,8 @@
+site/t.html
+tests/out/
+__pycache__/
+*.pyc
+tools/art/out/
+tools/art/scenes.json
+node_modules/
+.DS_Store

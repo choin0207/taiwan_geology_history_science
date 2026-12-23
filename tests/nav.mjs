@@ -1,0 +1,11 @@
+import {createRequire} from 'module'; const {chromium}=createRequire(process.env.NODE_TOOLS || '/opt/node-tools/node_modules/')('playwright');
+const SITE = new URL('../site/', import.meta.url).href, OUT = new URL('./out/', import.meta.url).pathname;
+const b=await chromium.launch();
+await Promise.all([[1440,900],[390,844]].map(async([w,hh])=>{const p=await b.newPage({viewport:{width:w,height:hh}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto(SITE + 't.html');await p.waitForTimeout(900);
+const st=()=>p.evaluate(()=>{const r=document.querySelector('.ch-nav').getBoundingClientRect(),t=document.querySelector('#top').getBoundingClientRect();return [document.querySelector('.nav-lab').textContent,'bar',r.top|0,r.bottom|0,'hdr',t.bottom|0,'stage',document.querySelector('.st-wrap').getBoundingClientRect().top|0,'y',scrollY|0,document.documentElement.scrollWidth,getComputedStyle(document.documentElement).getPropertyValue('--top')]});
+console.log(w,await st()); await p.screenshot({path:`${OUT}n_${w}_0.png`});
+const nx=p.getByRole('button',{name:'下一章 →'}); for(let i=0;i<3;i++)await nx.click(); await p.waitForTimeout(700); console.log(w,await st());
+await p.evaluate(()=>scrollTo(0,1500)); await p.waitForTimeout(600); console.log(w,'scrolled',await st()); await p.screenshot({path:`${OUT}n_${w}_1.png`});
+await nx.click(); await p.waitForTimeout(1200); console.log(w,'next',await st()); await p.screenshot({path:`${OUT}n_${w}_2.png`});
+await p.getByRole('button',{name:'← 上一章'}).click(); await p.waitForTimeout(500); console.log(w,'prev',await st());}));await b.close();

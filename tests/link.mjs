@@ -1,0 +1,12 @@
+import {createRequire} from 'module'; const {chromium}=createRequire(process.env.NODE_TOOLS || '/opt/node-tools/node_modules/')('playwright');
+const SITE = new URL('../site/', import.meta.url).href, OUT = new URL('./out/', import.meta.url).pathname;
+const b=await chromium.launch();
+await Promise.all([[1440,900],[390,844]].map(async([w,hh])=>{for(const n of [2,3]){const p=await b.newPage({viewport:{width:w,height:hh}});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto(`${SITE}t.html#ch-${n}`); await p.waitForTimeout(700);
+const l=p.locator('#story .in-link').first(); await l.scrollIntoViewIfNeeded(); if(n==2) await p.screenshot({path:`${OUT}l_${w}_a.png`});
+await l.click(); await p.waitForTimeout(1300);
+console.log(w,n,await p.evaluate(()=>[document.querySelector('#rift').getBoundingClientRect().top,document.querySelector('#rift [aria-pressed=true]').textContent,document.documentElement.scrollWidth]));
+if(n==2) await p.screenshot({path:`${OUT}l_${w}_b.png`});
+await p.locator('.x-guide .btn').click(); await p.waitForTimeout(1200); console.log(' back',await p.evaluate(()=>[document.querySelector('#story').getBoundingClientRect().top,location.hash])); await p.close();}}));
+await b.close();
