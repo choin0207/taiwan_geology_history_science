@@ -23,10 +23,11 @@
     const rulers = [], ruler = full => { const r = h('ol', {class: 'ruler', 'aria-label': '七章年代'}, TS.chapters.map(c => h('li', {}, h('button', {type: 'button', 'data-n': c.n, 'aria-label': `第 ${c.n} 章:${c.title}`, on: {click: () => { TS.setChapter(c.n); if (full) $('#story .ch-head').scrollIntoView({behavior: TS.behavior(), block: 'start'}); }}}, h('span', {class: 'n', text: c.n}), h('span', {class: 'a', text: c.image_age_label.replace('約 ', '')}), full && h('span', {class: 't', text: c.title}))))); rulers.push(r); return r; };
     // 首屏:第 6 章剖面當主視覺,只放四個地名
     const hs = EVO.render({surf: () => 0, art: EVO.ART[6]}, {labels: false, title: '今天之前不久的台灣,由西向東切開'}); hs.querySelectorAll('.evo-top').forEach(e => e.remove());
-    [[250, 455, '歐亞大陸'], [470, 236, '西部麓山帶'], [800, 92, '中央山脈'], [1215, 200, '海岸山脈的前身'], [1430, 560, '菲律賓海板塊']].forEach(([x, y, t]) => hs.append(EVO.el('text', {x, y, class: 'evo-t', 'text-anchor': 'middle', 'font-size': 24}, t)));
+    const ht = EVO.el('svg', {viewBox: hs.getAttribute('viewBox'), 'aria-hidden': 'true'}); // 地名另放一層,不跟著圖的上緣淡出
+    [[250, 455, '歐亞大陸'], [470, 236, '西部麓山帶'], [800, 92, '中央山脈'], [1215, 200, '海岸山脈的前身'], [1430, 560, '菲律賓海板塊']].forEach(([x, y, t]) => ht.append(EVO.el('text', {x, y, class: 'evo-t', 'text-anchor': 'middle', 'font-size': 24}, t)));
     const go = f => h('button', {type: 'button', class: 'btn primary', text: f, on: {click: jump('story')}});
-    $('main').prepend(h('div', {class: 'hero'}, h('div', {class: 'hero-h'}, h('div', {}, eb('', '2.7 億年前到今天'), h('h2', {text: '台灣地層成長史'})), h('div', {class: 'hero-s'}, h('p', {text: '台灣是怎麼從海裡長出來的?切開地殼,從一層一層的石頭看起。不需要先學過地質。'}), h('div', {}, go('從頭看七章故事 →'), h('a', {href: '#geology', text: '地質學在學什麼', on: {click: jump('geology')}})))),
-      h('figure', {class: 'hero-f'}, h('div', {class: 'cut'}, hs), h('figcaption', {class: 'cap'}, h('b', {}, '圖版 ', h('i', {text: '6'})), '把台灣由西向東切開:擠壓讓地層彎成褶皺,再沿斷層一片一片往西疊', h('span', {class: 'r', text: '示意圖,非實際比例'}))), ruler(true)));
+    $('main').prepend(h('div', {class: 'hero'}, h('div', {class: 'hero-h'}, h('div', {}, eb('', '2.7 億年前到今天'), h('h2', {text: '台灣地層成長史'})), h('div', {class: 'hero-s'}, h('p', {text: '台灣是怎麼從海裡長出來的?切開地殼,從一層一層的石頭看起。'}), h('div', {}, go('從頭看七章故事 →'), h('a', {href: '#geology', text: '地質學在學什麼', on: {click: jump('geology')}})))),
+      h('figure', {class: 'hero-f'}, h('div', {class: 'cut'}, hs), h('div', {class: 'cut tx'}, ht), h('figcaption', {class: 'cap'}, h('b', {}, '圖版 ', h('i', {text: '6'})), '把台灣由西向東切開:擠壓讓地層彎成褶皺,再沿斷層一片一片往西疊', h('span', {class: 'r', text: '示意圖,非實際比例'}))), ruler(true)));
     // 六個問題:改成目錄條目
     $('#start .q-g').querySelectorAll('.q-b').forEach((b, i) => { const t = b.textContent; b.replaceChildren(h('b', {text: String(i + 1).padStart(2, '0')}), h('span', {text: t}), h('i', {text: '→', 'aria-hidden': 'true'})); });
     $('#start .st-m').querySelectorAll('.btn').forEach(b => b.remove());
@@ -50,5 +51,5 @@
     TS.on('chapter', upd); $('#story').addEventListener('click', () => setTimeout(upd)); upd();
     // 窄螢幕的分頁可以左右捲:選到的分頁自動捲進畫面
     new MutationObserver(L => L.forEach(({target: b}) => { const x = b.closest('.x-tabs'); if (x && b.getAttribute('aria-pressed') === 'true' && x.scrollWidth > x.clientWidth) x.scrollTo({left: b.offsetLeft - x.offsetLeft - (x.clientWidth - b.offsetWidth) / 2, behavior: TS.behavior()}); })).observe($('main'), {subtree: true, attributes: true, attributeFilter: ['aria-pressed']});
-    $('main').append(h('div', {class: 'ft'}, h('span', {text: '台灣地層成長史。圖都是示意圖,用來說明先後與來源。'}), h('a', {href: '#about', text: '資料來源與說明', on: {click: jump('about')}})));
+    $('main').append(h('div', {class: 'ft'}, h('span', {text: '台灣地層成長史。圖都是示意圖,用來說明先後與來源。最後更新:2026-12-24'}), h('a', {href: '#about', text: '資料來源與說明', on: {click: jump('about')}})));
   })();

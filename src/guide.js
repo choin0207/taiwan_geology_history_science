@@ -79,7 +79,7 @@
     }}});
     document.getElementById('start').append(
       h('h2', {id: 'start-h', text: '你想知道什麼?'}),
-      h('p', {class: 'st-in', text: '這個網頁給每個對台灣好奇的人,不需要先學過地質。你可以在這裡看台灣怎麼形成,也看看地質學在學什麼。點一個問題,先看簡短的答案,再一步一步看圖。'}),
+      h('p', {class: 'st-in', text: '內容寫給高中生、大學生和地質愛好者;如果只是好奇,從下面的問題開始就好。點一個問題,先看簡短的答案,再一步一步看圖。'}),
       h('div', {class: 'q-g'}, btns), answer,
       h('div', {class: 'st-m'},
         h('button', {type: 'button', class: 'btn primary', text: '地質學在學什麼? ↓', on: {click: sect('geology')}}),
