@@ -9,13 +9,16 @@ const works = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1),
-      url: z.url({ protocol: /^https?$/ }),
+      // 沒有外部網址時，作品頁就是完整文章，不顯示前往按鈕。
+      url: z.url({ protocol: /^https?$/ }).optional(),
       date: z.coerce.date(),
       tags: z.array(z.enum(TAGS)).min(1).max(4),
       summary: z.string().min(10).max(80),
       // auto：建置時檢查對方是否允許嵌入；always / never：手動指定。
       embed: z.enum(['auto', 'always', 'never']).default('auto'),
       cover: image().optional(),
+      // 封面的圖說，只有沒有外部網址的文章會顯示。
+      coverCaption: z.string().optional(),
     }),
 });
 
