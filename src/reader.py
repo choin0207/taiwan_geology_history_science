@@ -150,8 +150,7 @@ def apply(data):
     _apply0(data)
     def G(d):
         for f in d:
-            if f['id']=='meixi': f.update(lithology_zh='灰色細至中粒變質砂岩,夾薄層板岩或硬頁岩',environment_zh='濱海到陸棚淺海,受暴風浪與海流影響',age_confidence='low',where_to_see='武陵農場有勝溪河谷、南投仁愛鄉人止關',sources=['lee1997lishan','gsmma_wujie']+f['sources'],age_top=23,age_base=28,correlates=['shuichangliu','datongshan','wuzhishan'],story='南投埔里東邊的山裡，砂岩和板岩一層夾著一層，這就是眉溪砂岩。暴風浪和海流搬運過這些砂，說明當時是離岸不遠的淺海。往北走，砂岩變得更厚、更粗，換成四稜砂岩。',age_note='這裡採用晚漸新世，約 2,800 萬到 2,300 萬年前(Lee 等人 1997 列為晚漸新世)，上下邊界是估計值。年代還有爭議：武界的微化石指向始新世晚期至漸新世早期，當地另有更老的有孔蟲，可能是從較老地層搬運來的。')
-            if f['id'] in ('siling','bailing'): f['correlates']=[c for c in f['correlates'] if c!='meixi']
+            if f['id']=='meixi': f.update(lithology_zh='灰色細至中粒變質砂岩,夾薄層板岩或硬頁岩',environment_zh='濱海到陸棚淺海,受暴風浪與海流影響',age_confidence='low',where_to_see='武陵農場有勝溪河谷、南投仁愛鄉人止關',sources=['lee1997lishan','hsieh2011meixi','chou2019meixi','gsmma_wujie']+f['sources'],age_top=30,age_base=33,correlates=['siling','bailing'],story='南投埔里東邊的山裡，砂岩和板岩一層夾著一層，這就是眉溪砂岩。暴風浪和海流搬運過這些砂，說明當時是離岸不遠的淺海。往北走，砂岩變得更厚、更粗，換成四稜砂岩。',age_note='這裡採用早漸新世，約 3,300 萬到 3,000 萬年前，上下邊界是估計值。依據是武界的浮游性有孔蟲指向始新世晚期至漸新世早期(謝凱旋等人 2011)，底部最年輕的碎屑鋯石約 3,310 萬年(周稟珊等人 2019)。年代仍有爭議，也有研究列為始新世或晚漸新世。')
             if f['id']=='guishan': f['sources']=['chen2001guishan','lym_guishan']+f['sources']
             if f['id']=='tianxiang-schist': f['provenance']='華南大陸;砂粒中的鋯石年齡集中在約 2 億、1.6 億、1.2 億與 1.1 億年前'
     data('formations',G)

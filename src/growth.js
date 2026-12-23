@@ -70,7 +70,7 @@
       }))));
   };
   // 剖面上一塊岩層代表同期幾個地層時,點其中任一個都標出那一塊
-  const ALIAS = {dajian: 'bailing', shibachongxi: 'shibachongxi', meixi: 'datongshan', gangou: 'datongshan', shuichangliu: 'datongshan', dalu_shale: 'nangang', beiliao: 'nangang', beiliao_central: 'nangang', biling_shale: 'daliao', shidi_central: 'shidi', mushan_central: 'mushan',
+  const ALIAS = {dajian: 'bailing', shibachongxi: 'shibachongxi', meixi: 'siling', gangou: 'datongshan', shuichangliu: 'datongshan', dalu_shale: 'nangang', beiliao: 'nangang', beiliao_central: 'nangang', biling_shale: 'daliao', shidi_central: 'shidi', mushan_central: 'mushan',
     guanyinshan_ss: 'nanzhuang', dongkeng: 'nanzhuang', shangfuji: 'nanzhuang', guandaoshan: 'guizhulin', shiliufen: 'guizhulin', yutengping: 'guizhulin', jinshui: 'zhuolan', jinshui_central: 'jinshui', zhuolan_central: 'zhuolan', xiangshan: 'toukeshan', huoyanshan: 'toukeshan'};
   const syncPick = () => {
     const id = TS.state.selected, f = TS.F[id];

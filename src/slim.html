@@ -1278,10 +1278,10 @@ const TS = (() => {
     const f = b.f, name = plain(f.name_zh), rail = f.id === RAIL, options = [];
     if (f.id === INNER) options.push(['北寮層', '(南港層下段)']);
     options.push([rail ? '大港口層(舊稱)' : name]);
-    if (name.length > 5) { const k = Math.ceil(name.length / 2); options.push([name.slice(0, k), name.slice(k)]); } // 長名放不下時分兩行
+    if (name.length > 3) { const k = Math.ceil(name.length / 2); options.push([name.slice(0, k), name.slice(k)]); } // 長名放不下時分兩行
     for (const lines of options) {
       const n = Math.max(...lines.map(l => l.length)), w = n * 13 + 8, hh = lines.length * 15 + 3;
-      if (!rail && b.w >= n * 13 + 12 && b.h >= Math.max(20, hh + 2)) {
+      if (!rail && b.w >= n * 13 + 10 && b.h >= Math.max(20, hh + 2)) {
         const x = (b.w - w) / 2, ys = [.5, .3, .7, .15, .85].map(k => k * (b.h - hh));
         const r = place(b, taken, w, hh, [...ys.map(y => [x, y]), ...ys.map(y => [2, y]), ...ys.map(y => [b.w - w - 2, y])]);
         if (r) return s('g', { class: 'label' }, s('rect', r2(r)), lines.map((t, i) => s('text', { x: r.x + w / 2, y: r.y + 13 + i * 15, 'text-anchor': 'middle', text: t })));
