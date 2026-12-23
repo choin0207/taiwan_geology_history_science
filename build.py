@@ -181,6 +181,7 @@ for a,b in zip(',;?!:','，；？！：'):
 t=re.sub(r"(?<=[\u3400-\u9fff])\?(?=['\"<])",'？',t)
 t=re.sub(r"(?<=[\u3400-\u9fff）」]):(?=['`$<])",'：',t); t=t.replace('章:/','章[:：]/')
 t=t.replace('脊梁','脊樑') # 使用者指定用「樑」
+t=t.replace('花岡','花崗') # 使用者指定用「崗」
 open(S+'site/index.html','w',encoding='utf8').write(t); print('site/index.html',len(t.encode()),'bytes')
 # 測試頁多開放 TS、LOC 兩個物件給測試腳本使用,不要上線
 open(S+'site/t.html','w',encoding='utf8').write(t.replace('\nLOC_CARD();\n','\nLOC_CARD();window.TS=TS;window.LOC=LOC;\n'))

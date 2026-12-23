@@ -18,8 +18,8 @@ const EVO_SCENES = (() => {
       under: [{ mat: 'crust', pts: [[0, 200], [860, 200], [880, 400], [930, 556], [760, 612], [500, 665], [0, 680]] }, { mat: 'oceanic', pts: slab(sl, -24) }, { mat: 'oceanic', pts: [[1080, 490], [1600, 470], [1600, 512], [1200, 532], [1085, 556]] }],
       bodies: [
         { id: 'tianxiang-schist', label: '天祥層(片岩的原岩)', at: [985, 470], g: smooth([[720, .8], [850, .5], [1000, .25], [1100, .1]]), top: surf, bot: smooth([[700, 300], [800, 390], [900, 500], [960, 552], [1090, 545]]), x0: 720, x1: 1090 },
-        { id: 'jurassic-metagranite', mat: 'granite', pts: fan(x => 470 - 70 * Math.sqrt(1 - ((x - 190) / 105) ** 2 + 1e-6), 86, 294, 24).concat(fan(x => 470 + 60 * Math.sqrt(1 - ((x - 190) / 105) ** 2 + 1e-6), 86, 294, 24).reverse()), label: '侏羅紀花岡岩', at: [190, 478] },
-        { id: 'tailuko-orthogneiss', mat: 'granite', pts: fan(x => 420 - 85 * Math.sqrt(1 - ((x - 430) / 110) ** 2 + 1e-6), 321, 539, 24).concat(fan(x => 420 + 70 * Math.sqrt(1 - ((x - 430) / 110) ** 2 + 1e-6), 321, 539, 24).reverse()), label: '花岡岩(今日片麻岩)', at: [430, 428] },
+        { id: 'jurassic-metagranite', mat: 'granite', pts: fan(x => 470 - 70 * Math.sqrt(1 - ((x - 190) / 105) ** 2 + 1e-6), 86, 294, 24).concat(fan(x => 470 + 60 * Math.sqrt(1 - ((x - 190) / 105) ** 2 + 1e-6), 86, 294, 24).reverse()), label: '侏羅紀花崗岩', at: [190, 478] },
+        { id: 'tailuko-orthogneiss', mat: 'granite', pts: fan(x => 420 - 85 * Math.sqrt(1 - ((x - 430) / 110) ** 2 + 1e-6), 321, 539, 24).concat(fan(x => 420 + 70 * Math.sqrt(1 - ((x - 430) / 110) ** 2 + 1e-6), 321, 539, 24).reverse()), label: '花崗岩(今日片麻岩)', at: [430, 428] },
         { id: 'jiuqu-marble', mat: 'marble', pts: [[580, 420], [640, 385], [740, 392], [810, 420], [730, 448], [640, 452]], label: '九曲大理岩', at: [695, 426] },
         { id: 'kainangang-gneiss', mat: 'gneiss', pts: [[560, 510], [640, 482], [760, 492], [850, 520], [740, 560], [620, 560]], label: '開南岡片麻岩', at: [705, 530] }],
       magma: ['M430 640L430 495', 'M430 335L425 190'], smoke: [[424, 160]],
