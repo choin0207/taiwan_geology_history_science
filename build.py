@@ -41,6 +41,8 @@ def rf(d):
     _rf(d)
     d['chen2014shan']=dict(citation='Chen, C.-T., Lee, J.-C., Chan, Y.-C., Lu, C.-Y., Teng, L. S. (2014). Elucidating the geometry of the active Shanchiao Fault in the Taipei metropolis, northern Taiwan, and the reactivation relationship with preexisting orogen structures. Tectonics.',url_or_doi='https://doi.org/10.1002/2013TC003502',verified=True)
     d['chu1998']=dict(citation='Chu, C. J., Lee, C. T., Teng, L. S. (1998). Structural features and Quaternary tectonics of the Chinshan Fault, northern Taiwan. J. Geol. Soc. China, 41(1), 25-42;僅讀摘要。',url_or_doi='https://scholars.ncu.edu.tw/en/publications/structural-features-and-quaternary-tectonics-of-the-chinshan-faul/',verified=False)
+    d['lee1997lishan']=dict(citation='Lee, J.-C., Angelier, J., Chu, H.-T. (1997). Polyphase history and kinematics of a complex major fault zone in the northern Taiwan mountain belt: the Lishan Fault. Tectonophysics, 274, 97-115.',url_or_doi='https://idv.sinica.edu.tw/jclee/Lishan_Tectonophy1997_b.pdf',verified=True)
+    d['gsmma_wujie']=dict(citation='經濟部(2016)地質遺跡地質敏感區劃定計畫書 H0014 南投縣武界褶皺構造與曲流峽谷',url_or_doi='https://www.gsmma.gov.tw/uploads/1695373052512lE7HuYHB.pdf',verified=True)
 data('refs',rf)
 def ev(d):
     for e in d:
@@ -134,7 +136,6 @@ for a,b,n in [
  ("'(未讀到原文)'","'(只參考公開摘要)'",3),
  ("北部地層立體堆積圖(試看版):每一層鋪在哪、是什麼環境、泥沙從哪來","北部地層立體堆積圖:每一層鋪在哪裡、泥沙從哪裡來",1),
  ("'有調查資料' : '推定'","'依調查資料' : '估計'",1),
- ("剖面上的黑色虛線是推定的構造邊界斷層,沒有確定名稱。","剖面上的黑色虛線是推測的邊界斷層,沒有確定名稱。",1),
  ("廣義的南港層包含下面的北寮層;這裡把兩者分開畫。","南港層有時也把下面的北寮層算進去;這裡分開畫。",1),
  ]: sub(a,b,n)
 sub("['推', '定'].map","['估', '計'].map")

@@ -23,6 +23,7 @@ body{--rb:0px;--vh:calc(100vh - var(--nav-h) - var(--rb))}body.has-rt{--rb:var(-
 @media(min-width:1024px){
  .x-two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.x-stick{position:sticky}
  #rift .x-map,#ilan .x-map,#polar .x-map{width:100%;height:auto;max-height:calc(var(--vh) - 250px)}
+ #rift .x-map{max-height:calc(var(--vh) - 266px)}#rift .x-side .evo-svg{min-width:0;max-width:calc((var(--vh) - 266px)*2.46)}
  .rg-top{display:grid;grid-template-columns:288px minmax(0,1fr);gap:0 28px;align-items:start;margin-top:14px}#ranges .rg-top .x-sec{max-width:calc((var(--vh) - 145px)*1.516)}#ranges .rg-top .evo-svg{min-width:0}
  #compare .scroller{height:max(420px,calc(var(--vh) - 262px))}
 }
@@ -38,3 +39,6 @@ body{--rb:0px;--vh:calc(100vh - var(--nav-h) - var(--rb))}body.has-rt{--rb:var(-
 .coal-tb{width:100%;min-width:640px;border-collapse:collapse;border-top:1.5px solid var(--ink)}.coal-tb th,.coal-tb td{padding:12px 16px 12px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}.coal-tb thead th{border-bottom-color:var(--ink);color:var(--ink2);font:700 14px/1.4 var(--sans)}.coal-tb b,.coal-tb span{display:block;font-size:16px;line-height:1.6}.coal-tb span{font-size:15px;color:var(--ink2)}.coal-tb .linkbtn{font:600 19px/1.4 var(--serif)}
 .coal-map text{font-family:var(--sans);fill:var(--ink);paint-order:stroke;stroke:#F5F1E6;stroke-width:3px;stroke-linejoin:round}.coal-map .b{font-weight:700}.coal-map .r{fill:var(--rust);font-weight:700}
 @media(min-width:1024px){#coal .x-map{max-height:calc(var(--vh) - 250px)}}
+/* 南海專題:點開才看的名詞解釋與延伸閱讀 */
+.x-more{border-top:1px solid var(--line);max-width:860px}.x-more+.x-more{border-bottom:1px solid var(--line)}.x-more>summary{padding:14px 0;min-height:44px;box-sizing:border-box;cursor:pointer;font:600 18px/1.5 var(--serif);color:var(--rust)}.x-more>div{padding:0 0 18px}.x-more h4{font:600 18px/1.5 var(--serif);margin:20px 0 4px}
+.x-tb{width:100%;border-collapse:collapse;border-top:1px solid var(--ink);margin:6px 0 12px}.x-tb th,.x-tb td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:16px;line-height:1.65}.x-tb tbody th{width:9em;font-weight:700}.x-tb thead th{font-size:14px;color:var(--ink2)}

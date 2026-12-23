@@ -150,5 +150,6 @@ def apply(data):
     _apply0(data)
     def G(d):
         for f in d:
+            if f['id']=='meixi': f.update(lithology_zh='灰色細至中粒變質砂岩,夾薄層板岩或硬頁岩',environment_zh='濱海到陸棚淺海,受暴風浪與海流影響',age_confidence='low',where_to_see='武陵農場有勝溪河谷、南投仁愛鄉人止關',sources=['lee1997lishan','gsmma_wujie']+f['sources'],age_note='年代還有爭議。Lee 等人(1997)列為晚漸新世;武界的微化石指向始新世晚期至漸新世早期,當地另有更老的有孔蟲,可能是從較老地層搬運來的。它相當於四稜砂岩往南的延伸,圖上先用相同的年代。')
             if f['id']=='tianxiang-schist': f['provenance']='華南大陸;砂粒中的鋯石年齡集中在約 2 億、1.6 億、1.2 億與 1.1 億年前'
     data('formations',G)
