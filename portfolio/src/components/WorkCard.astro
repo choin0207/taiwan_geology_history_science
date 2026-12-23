@@ -15,10 +15,11 @@ const { title, date, tags, summary, cover } = work.data;
 
 <li data-work data-tags={JSON.stringify(tags)} class="card">
   <article class="group relative flex h-full flex-col">
-    <div class="media overflow-hidden rounded-2xl">
+    <div class="media overflow-hidden rounded-2xl bg-mist">
       {
         cover ? (
-          <Image src={cover} alt="" widths={[480, 960]} sizes="(min-width: 1024px) 50vw, 100vw" class="size-full object-cover" />
+          /* 封面多半是有標題和圖例的圖，完整顯示、不裁切 */
+          <Image src={cover} alt="" widths={[480, 960]} sizes="(min-width: 1024px) 50vw, 100vw" class="size-full object-contain" />
         ) : (
           <Fringe seed={work.id} class="size-full object-cover" />
         )
