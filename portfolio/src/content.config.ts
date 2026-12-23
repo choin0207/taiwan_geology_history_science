@@ -16,6 +16,8 @@ const works = defineCollection({
       summary: z.string().min(10).max(80),
       // auto：建置時檢查對方是否允許嵌入；always / never：手動指定。
       embed: z.enum(['auto', 'always', 'never']).default('auto'),
+      // 站內播放的動畫，檔案放在 public/media/，這裡只寫檔名。
+      video: z.string().regex(/^[a-z0-9-]+\.mp4$/).optional(),
       cover: image().optional(),
       // 封面的圖說，只有沒有外部網址的文章會顯示。
       coverCaption: z.string().optional(),

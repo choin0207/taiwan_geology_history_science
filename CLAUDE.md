@@ -36,6 +36,7 @@
    - `date` 是上架當天的台灣日期。
    - `url` 完整保留使用者給的網址，包含 `#` 後面的部分。
    - `embed` 可省略。預設 `auto` 會在建置時檢查對方是否允許嵌入，不允許就顯示按鈕卡片。判斷錯誤時才手動設 `always` 或 `never`。
+   - `video` 可省略。使用者提供動畫（GIF 或影片）時，用 ffmpeg 轉成 H.264 mp4（`-pix_fmt yuv420p -movflags +faststart`），放在 `portfolio/public/media/<檔名>.mp4`，這裡只寫檔名，作品頁就會直接播放。
    - `cover` 可省略。有封面圖時放在同一個資料夾，寫成 `cover: ./檔名.webp`；沒有就自動產生干涉條紋圖。
 6. **檢查。** 在 `portfolio/` 執行 `npm run build`，失敗就修正，不可帶著錯誤上架。
 7. **部署。** 先看 `git status`，確認沒有無關檔案或機密，再從 repo 根目錄執行：

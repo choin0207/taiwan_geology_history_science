@@ -7,6 +7,7 @@ import TagLink from '../../components/TagLink.astro';
 import Base from '../../layouts/Base.astro';
 import { formatDay } from '../../lib/dates';
 import { canEmbed } from '../../lib/embed';
+import { assetPath } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const works = await getCollection('works');
@@ -14,9 +15,9 @@ export async function getStaticPaths() {
 }
 
 const { work } = Astro.props;
-const { title, url, date, tags, summary, embed, cover, coverCaption } = work.data;
+const { title, url, date, tags, summary, embed, video, cover, coverCaption } = work.data;
 const { Content } = await render(work);
-const embeddable = url !== undefined && (await canEmbed(url, embed));
+const embeddable = !video && url !== undefined && (await canEmbed(url, embed));
 const button = 'inline-flex min-h-16 items-center justify-center rounded-full bg-signal px-9 text-xl font-bold text-white hover:bg-signal-deep';
 ---
 
@@ -29,7 +30,13 @@ const button = 'inline-flex min-h-16 items-center justify-center rounded-full bg
     </p>
     <div class="mt-4 flex flex-wrap gap-2">{tags.map((tag) => <TagLink tag={tag} />)}</div>
 
-    <div class:list={['mt-12 grid gap-12', !embeddable && 'lg:grid-cols-2 lg:gap-16']}>
+    {
+      video && (
+        <video data-autoplay src={assetPath(`media/${video}`)} poster={cover?.src} aria-label={`${title}的動畫`} controls muted loop playsinline preload="metadata" class="mt-10 aspect-video w-full rounded-2xl bg-mist" />
+      )
+    }
+
+    <div class:list={['mt-12 grid gap-12', !embeddable && !video && 'lg:grid-cols-2 lg:gap-16']}>
       <div>
         <h2 class="sr-only">科普導讀</h2>
         <div class="guide"><Content /></div>
@@ -37,7 +44,7 @@ const button = 'inline-flex min-h-16 items-center justify-center rounded-full bg
       </div>
 
       {
-        !url ? (
+        video ? null : !url ? (
           cover && (
             <figure>
               {/* 圖上文字較小，點圖可開啟原尺寸 */}
@@ -78,6 +85,12 @@ const button = 'inline-flex min-h-16 items-center justify-center rounded-full bg
 
 <script>
   import { incrementView } from '../../lib/supabase';
+
+  // 靜音自動播放；偏好減少動態效果的訪客由自己按播放。
+  const video = document.querySelector<HTMLVideoElement>('video[data-autoplay]');
+  if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.play().catch(() => {}); // 瀏覽器不允許自動播放時，保留封面與播放鍵
+  }
 
   const label = document.querySelector<HTMLElement>('#views')!;
   try {
