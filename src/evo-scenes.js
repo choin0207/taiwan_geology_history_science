@@ -260,6 +260,18 @@ const EVO_SCENES = (() => {
     };
     [0, 1, 2, 4].forEach(i => { ALL['il' + i] = () => sect(i); }); ALL.il3 = plain;
   }
+  // 三大煤層:海退時的海岸剖面。k = 0 木山層、1 石底層、2 南莊層;越晚,底下埋的老地層越多(盆地一直下沉)
+  const coal = k => {
+    const s = [0, -40, 50][k], sw = [250 + s, 590 + s], X = P => P.map(([x, y]) => [x + (x > 0 && x < 1600 ? s : 0), y]);
+    const surf = smooth(X([[0, 246], [120, 268], [230, 286], [340, 294], [560, 296], [620, 304], [680, 319], [760, 320], [805, 300], [850, 288], [900, 300], [990, 326], [1200, 350], [1400, 368], [1600, 384]]));
+    const g = smooth(X([[0, .8], [230, .62], [340, .45], [600, .4], [720, .28], [800, .7], [850, .84], [960, .72], [1200, .42], [1600, .18]])), sea = smooth([[0, .62], [700, .5], [1600, .12]]);
+    const L = [['wuzhishan', '五指山層', 118, smooth([[0, .92], [500, .74], [1600, .4]])], ['mushan', '木山層(煤)', 82, g, 1], ['daliao', '大寮層(海)', 58, sea], ['shidi', '石底層(煤)', 66, g, 1], ['nangang', '南港層(海)', 92, sea], ['nanzhuang', '南莊層(煤)', 84, g, 1]].slice(0, 2 + k * 2);
+    const ramp = smooth([[0, 252], [260, 288], [700, 318], [1600, 386]]); let top = surf, sum = 0; const bodies = [...L].reverse().map(([id, label, th, gg, c], i) => { const t = top; sum += th; const S = sum, b = x => ramp(x) + S * (.72 + .4 * clamp(x / 1600, 0, 1)); top = b; const cx = c ? 1080 : 1290, x = i ? cx : 1080; return { id, label, at: [x, (t(x) + b(x)) / 2 + 8], g: gg, top: t, bot: b, x0: 0, x1: 1600, old: false, ...(c ? { coal: [sw[0] - 20, sw[1] + 20] } : {}) }; });
+    return { surf, swamp: sw, seed: 41 + k, rough: x => x < 190 ? 10 : 0, under: [{ mat: 'crust', pts: [[0, 330], [1600, 330], [1600, 760], [0, 760]] }], bodies,
+      arrows: [{ d: `M60 ${k === 1 ? 196 : 200}C160 200 230 214 ${300 + s} 236` }],
+      notes: [[62, 178, '河流帶來砂和泥', { cls: 'y', a: 'start' }], [446 + s, 172, '沼澤森林', { cls: 'y', fs: 26 }], [(k === 2 ? 716 : 716) + s, 276, ['潟湖', '潮坪', '河口灣'][k], {}], [872 + s, 262, '沙洲', {}], [1280, 262, '淺海', {}]] };
+  };
+  [0, 1, 2].forEach(k => { ALL['co' + (k + 1)] = () => coal(k); });
   for (const k in ALL) { const f = ALL[k]; ALL[k] = () => { const s = f(); s.art = EVO.ART[k]; s.bodies.forEach(b => { if (b.pts && !b.fold && ['andesite', 'granite', 'marble', 'gneiss', 'melange', 'blueschist', 'yuli'].includes(b.mat) && b.pts.length < 40) b.pts = round(b.pts); }); return s; }; } // 對應的實景底圖
   return ALL;
 })();

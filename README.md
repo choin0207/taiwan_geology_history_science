@@ -1,6 +1,6 @@
 # 台灣地層成長史
 
-給一般民眾看的互動網頁：認識台灣怎麼形成，以及地質學在學什麼。
+給高中生、大學生和地質愛好者看的互動網頁，標題與入口問題寫給一般人：認識台灣怎麼形成，以及地質學在學什麼。
 上線網址：https://claude.ai/artifact/VBrDnJb8vtKY26gJtTR6nB
 
 ## 資料夾
@@ -33,13 +33,15 @@ python3 paint.py scenes.json out 7 il3     # 只畫指定場景
 cp out/*.webp ../../site/art/
 ```
 
-場景代號：1 到 7、5a 是七章故事；r45、r32、r24、r15 是南海；il0 到 il4 是宜蘭；pn、ps 是南北隱沒。
+場景代號：1 到 7、5a 是七章故事；r45、r32、r24、r15 是南海；il0 到 il4 是宜蘭；co1 到 co3 是三大煤層；pn、ps 是南北隱沒。
 
 ## 測試
 
 ```sh
 NODE_TOOLS=/path/to/node_modules/ node tests/rt.mjs    # 六條導覽
 ```
+
+`node tests/view.mjs 寬 高`：逐一點過每個連結，檢查主圖有沒有完整留在畫面內。
 
 其他腳本：`basin` 台北盆地、`il` 宜蘭、`link` 南海連結、`loc` 位置卡、`tb` 盆地單位點選、`fin` 總檢查。截圖輸出到 `tests/out/`。
 

@@ -160,6 +160,18 @@ def paint(sc, G, folds):
     uw = YY >= SL; dy = YY-SL; WC = np.stack([np.interp(dy, [0, 60, 160, 300], q) for q in ([.64, .51, .37, .27], [.76, .66, .54, .43], [.74, .68, .58, .49])], -1).astype(f32); lv = ss(.75, .3, np.abs(np.mod(dy+smp(SOFT, XX*.2, YY*.1)*2, 17)-8.5)); WC = mix(WC, 1., (lv*.09*uw)[..., None])
     bed = c3(.55, .60, .55)*np.exp(-np.maximum(dy, 0)/420)[..., None]; IMG = np.where(uw[..., None], mix(WC, bed, np.exp(-hz/60)[..., None]*.55), IMG)
     fog = 1-np.exp(-np.maximum(dist-60, 0)/900); IMG = np.where((~uw & ~sky | insea)[..., None], mix(IMG, HAZE, np.clip(fog, 0, .97)[..., None]), IMG); IMG = np.where((sky & ~insea & ~uw)[..., None], SKY, IMG)
+    # 沼澤森林:由遠到近一棵一棵畫,近處大、遠處小而淡
+    if sc.get('swamp'):
+        a, b = sc['swamp']; rr = np.random.default_rng(seed+5); im = Image.fromarray((np.clip(IMG, 0, 1)*255).astype(np.uint8)); dr = ImageDraw.Draw(im); n = 620
+        for zt in np.sort(rr.uniform(4, 900, n)**1.0)[::-1]:
+            xt = rr.uniform(a, b)+rr.normal(0, 14); st = F/(F+zt); ez = E[min(int(zt/dx), E.shape[0]-1), int((xt-xs[0])/dx)]
+            if ez < -3: continue
+            px, py = (800+(xt-800)*st)*Q, (HZ+((SL-ez)-HZ)*st)*Q; H_ = rr.uniform(34, 62)*st*Q; fg = min(zt/1000, .8); conif = rr.random() < .3; base = np.array([.24, .33, .22])*rr.uniform(.8, 1.25)+np.array([rr.uniform(-.02, .05), 0, 0])
+            col_ = lambda c: tuple(int(255*v) for v in np.clip(np.asarray(c)*(1-fg)+np.array([.80, .82, .75])*fg, 0, 1)); dr.line([(px, py), (px+rr.uniform(-1, 1)*Q, py-H_*.75)], fill=col_([.27, .21, .16]), width=max(1, int(2.2*st*Q/2)))
+            for i_ in range(9 if conif else 16):
+                if conif: t = i_/9; wd = H_*.21*(1-t)+1; cy = py-H_*(.25+.8*t); dr.polygon([(px-wd, cy+H_*.07), (px+wd, cy+H_*.07), (px+rr.uniform(-1, 1), cy-H_*.10)], fill=col_(base*(.8+.35*t+rr.uniform(-.06, .06))))
+                else: u = i_/16; cx_ = px+rr.normal(0, H_*.17); cy = py-H_*(.52+.46*u); r_ = H_*rr.uniform(.09, .16); dr.ellipse([cx_-r_*1.25, cy-r_*.8, cx_+r_*1.25, cy+r_*.8], fill=col_(base*(.72+.62*u-.12*np.sign(cx_-px)+rr.uniform(-.07, .07))))
+        IMG = np.asarray(im, f32)/255*(1+.03*smp(FINE, XX*2, YY*2))[..., None]
     # 煙
     for sx, sy in sc['smoke']:
         up = np.clip(sy-YY, 0, None); cx = sx+up*.85+smp(SOFT, XX*.8, YY*.8)*9; r = 7+up*.34; k = np.exp(-((XX-cx)/r)**2)*(YY < sy+4)*np.exp(-up/95)*(.75+.35*smp(MID, XX*1.6, YY*1.6+30)); k = np.clip(k, 0, .9)*ss(0, 8, up+3)

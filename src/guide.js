@@ -12,6 +12,7 @@
     const rift = i => () => { document.querySelectorAll('#rift > .x-tabs .btn')[i].click(); document.querySelector('.x-guide').hidden = true; at(document.querySelector('#rift>.eyebrow')); };
     const head = (id, text) => () => at([...document.querySelectorAll(`#${id} h3`)].find(e => e.textContent.startsWith(text)) || document.getElementById(id));
     const ilan = i => () => { document.querySelectorAll('#ilan > .x-tabs .btn')[i].click(); at(document.querySelector('#ilan>.eyebrow')); };
+    const coal = i => () => { document.querySelectorAll('#coal > .x-tabs .btn')[i].click(); at(document.querySelector('#coal>.eyebrow')); };
     const card = i => () => at(document.querySelectorAll('#theories .card')[i]);
     const sect = id => () => at(document.querySelector(`#${id}>.eyebrow`));
     const layer = id => () => TS.select(id, {scroll: true});
@@ -31,7 +32,9 @@
       {q: '台北盆地怎麼形成的?', a: '北部原本受擠壓,岩層一片片往西推疊。約一百萬到八十萬年前改成拉開,山腳斷層東側往下掉,凹成盆地。河流帶來的礫石、砂和泥一層層填進去,西北角最厚約 670 公尺。',
         s: [...BASIN.steps.map(([t, x], i) => [t, x + '。', dig(i)]), ['盆地裡的五個單位', '由下往上點,看每一層是什麼泥沙。', () => { basin('tertiary')(); setTimeout(() => at(document.querySelector('#story .bs-ut')), 260); }], ['北部地層立體圖', '看每一層鋪在今天的哪裡。', sect('stack3d')]]},
       {q: '北部的火山從哪裡來?', a: '大屯與基隆一帶的火山約從 280 萬年前開始活動。一種說法是菲律賓海板塊往下鑽引起的;近年較多研究認為是造山之後地殼被拉開,岩漿才有路上來。兩種說法都還有人支持。',
-        s: [['大屯火山群', '它的位置、年代與最近的噴發。', layer('tatun')], ['火山為什麼出現', '活動時間和兩種主要看法。', event(6, 'northern-volcanism')], ['還沒定的事', '兩種說法各有什麼證據。', card(4)]]}
+        s: [['大屯火山群', '它的位置、年代與最近的噴發。', layer('tatun')], ['火山為什麼出現', '活動時間和兩種主要看法。', event(6, 'northern-volcanism')], ['還沒定的事', '兩種說法各有什麼證據。', card(4)]]},
+      {q: '台灣的煤,原本是哪裡的森林?', a: '是海岸的沼澤森林。大約 2,400 萬到 650 萬年前,台灣還沒有隆起,這裡是大陸東邊的海岸。海水退了三次,溼地森林就長出三次,樹木被泥沙埋住後變成煤,留下木山層、石底層和南莊層。海岸線每次停的位置不同,所以三層煤最好的地方也不一樣。',
+        s: [['木山層:第一次海退', '北部海岸的沼澤,基隆、台北一帶有煤。', coal(0)], ['石底層:第二次海退', '煤最多的一層,往南變成海。', coal(1)], ['南莊層:第三次海退', '分布最廣,新竹、苗栗的煤最好。', coal(2)], ['三層煤比一比', '同一層往南走,環境和煤怎麼變。', head('coal', '三層煤比一比')], ['放進整張年代表', '看三層煤和中間的海相地層誰先誰後。', () => { TS.select(null); at(document.querySelector('#compare>.eyebrow')); setTimeout(() => { const b = [...document.querySelectorAll('#compare .btn')].find(e => e.textContent.includes('三次海退')); if (b && b.getAttribute('aria-pressed') !== 'true' && !document.querySelector('#compare .tour-note:not([hidden])')) b.click(); }, 120); }]]}
     ];
 
     /* 下方的路線列:記得現在走到第幾步 */
@@ -52,7 +55,7 @@
     };
 
     // 走路線時自己點了年代按鈕,步數跟著走
-    document.addEventListener('click', e => { if (!cur || !e.isTrusted) return; const b = e.target.closest('#rift > .x-tabs .btn, .x-mini, #ilan > .x-tabs .btn, .bs-tabs .btn'); if (b && cur === (b.closest('.bs-tabs') ? QS[4] : b.closest('#ilan') ? QS[3] : QS[1])) go([...b.parentNode.children].indexOf(b), false); });
+    document.addEventListener('click', e => { if (!cur || !e.isTrusted) return; const b = e.target.closest('#rift > .x-tabs .btn, .x-mini, #ilan > .x-tabs .btn, #coal > .x-tabs .btn, .bs-tabs .btn'); if (b && cur === (b.closest('.bs-tabs') ? QS[4] : b.closest('#coal') ? QS[6] : b.closest('#ilan') ? QS[3] : QS[1])) go([...b.parentNode.children].indexOf(b), false); });
 
     /* 問題按鈕與答案 */
     let shown = null;

@@ -855,6 +855,10 @@ body{--rb:0px;--vh:calc(100vh - var(--nav-h) - var(--rb))}body.has-rt{--rb:var(-
 }
 /* 首頁主按鈕 */
 .hero-s .btn.primary{height:54px;padding:0 24px;font:600 20px/1 var(--serif);letter-spacing:.06em;background:var(--rust);border-color:var(--rust)}.hero-s .btn.primary:hover{background:#7A2D16;border-color:#7A2D16}
+/* 三大煤層 */
+.coal-tb{width:100%;min-width:640px;border-collapse:collapse;border-top:1.5px solid var(--ink)}.coal-tb th,.coal-tb td{padding:12px 16px 12px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}.coal-tb thead th{border-bottom-color:var(--ink);color:var(--ink2);font:700 14px/1.4 var(--sans)}.coal-tb b,.coal-tb span{display:block;font-size:16px;line-height:1.6}.coal-tb span{font-size:15px;color:var(--ink2)}.coal-tb .linkbtn{font:600 19px/1.4 var(--serif)}
+.coal-map text{font-family:var(--sans);fill:var(--ink);paint-order:stroke;stroke:#F5F1E6;stroke-width:3px;stroke-linejoin:round}.coal-map .b{font-weight:700}.coal-map .r{fill:var(--rust);font-weight:700}
+@media(min-width:1024px){#coal .x-map{max-height:calc(var(--vh) - 250px)}}
 </style>
 </head>
 <body>
@@ -868,6 +872,7 @@ body{--rb:0px;--vh:calc(100vh - var(--nav-h) - var(--rb))}body.has-rt{--rb:var(-
 <section class="sheet" id="ilan" aria-labelledby="ilan-h"></section>
 <section class="sheet" id="polar" aria-labelledby="polar-h"></section>
 <section class="sheet" id="ranges" aria-labelledby="ranges-h"></section>
+<section class="sheet" id="coal" aria-labelledby="coal-h"></section>
 <section class="sheet" id="compare" aria-labelledby="compare-h"></section>
 <section class="sheet" id="stack3d" aria-labelledby="stack3d-h"></section>
 <section class="sheet" id="theories" aria-labelledby="theories-h"></section>
@@ -1084,7 +1089,7 @@ const EVO = (() => {
     return svg;
   };
   const ART = {}; // 場景代號 → 圖檔，由 build.py 填入
-  for (const k of ['1', '2', '3', '4', '5', '5a', '6', '7', 'il0', 'il1', 'il2', 'il3', 'il4', 'pn', 'ps', 'r15', 'r24', 'r32', 'r45']) ART[k] = `art/${k}.webp`;
+  for (const k of ['1', '2', '3', '4', '5', '5a', '6', '7', 'co1', 'co2', 'co3', 'il0', 'il1', 'il2', 'il3', 'il4', 'pn', 'ps', 'r15', 'r24', 'r32', 'r45']) ART[k] = `art/${k}.webp`;
   return { ART, el, patterns, nextId, lin, smooth, render, ramp, GRAIN, MAT, SL, mix, clamp };
 })();
 /* 七章與南海張裂用到的場景資料。x 由西到東 0–1600;剖面為示意，垂直誇大。 */
@@ -1349,6 +1354,18 @@ const EVO_SCENES = (() => {
     };
     [0, 1, 2, 4].forEach(i => { ALL['il' + i] = () => sect(i); }); ALL.il3 = plain;
   }
+  // 三大煤層：海退時的海岸剖面。k = 0 木山層、1 石底層、2 南莊層；越晚，底下埋的老地層越多(盆地一直下沉)
+  const coal = k => {
+    const s = [0, -40, 50][k], sw = [250 + s, 590 + s], X = P => P.map(([x, y]) => [x + (x > 0 && x < 1600 ? s : 0), y]);
+    const surf = smooth(X([[0, 246], [120, 268], [230, 286], [340, 294], [560, 296], [620, 304], [680, 319], [760, 320], [805, 300], [850, 288], [900, 300], [990, 326], [1200, 350], [1400, 368], [1600, 384]]));
+    const g = smooth(X([[0, .8], [230, .62], [340, .45], [600, .4], [720, .28], [800, .7], [850, .84], [960, .72], [1200, .42], [1600, .18]])), sea = smooth([[0, .62], [700, .5], [1600, .12]]);
+    const L = [['wuzhishan', '五指山層', 118, smooth([[0, .92], [500, .74], [1600, .4]])], ['mushan', '木山層(煤)', 82, g, 1], ['daliao', '大寮層(海)', 58, sea], ['shidi', '石底層(煤)', 66, g, 1], ['nangang', '南港層(海)', 92, sea], ['nanzhuang', '南莊層(煤)', 84, g, 1]].slice(0, 2 + k * 2);
+    const ramp = smooth([[0, 252], [260, 288], [700, 318], [1600, 386]]); let top = surf, sum = 0; const bodies = [...L].reverse().map(([id, label, th, gg, c], i) => { const t = top; sum += th; const S = sum, b = x => ramp(x) + S * (.72 + .4 * clamp(x / 1600, 0, 1)); top = b; const cx = c ? 1080 : 1290, x = i ? cx : 1080; return { id, label, at: [x, (t(x) + b(x)) / 2 + 8], g: gg, top: t, bot: b, x0: 0, x1: 1600, old: false, ...(c ? { coal: [sw[0] - 20, sw[1] + 20] } : {}) }; });
+    return { surf, swamp: sw, seed: 41 + k, rough: x => x < 190 ? 10 : 0, under: [{ mat: 'crust', pts: [[0, 330], [1600, 330], [1600, 760], [0, 760]] }], bodies,
+      arrows: [{ d: `M60 ${k === 1 ? 196 : 200}C160 200 230 214 ${300 + s} 236` }],
+      notes: [[62, 178, '河流帶來砂和泥', { cls: 'y', a: 'start' }], [446 + s, 172, '沼澤森林', { cls: 'y', fs: 26 }], [(k === 2 ? 716 : 716) + s, 276, ['潟湖', '潮坪', '河口灣'][k], {}], [872 + s, 262, '沙洲', {}], [1280, 262, '淺海', {}]] };
+  };
+  [0, 1, 2].forEach(k => { ALL['co' + (k + 1)] = () => coal(k); });
   for (const k in ALL) { const f = ALL[k]; ALL[k] = () => { const s = f(); s.art = EVO.ART[k]; s.bodies.forEach(b => { if (b.pts && !b.fold && ['andesite', 'granite', 'marble', 'gneiss', 'melange', 'blueschist', 'yuli'].includes(b.mat) && b.pts.length < 40) b.pts = round(b.pts); }); return s; }; } // 對應的實景底圖
   return ALL;
 })();
@@ -1601,7 +1618,20 @@ const LOC = (() => {
   };
   const note = f => { const u = document.createElement('ul'); u.className = 'loc-k'; lines(f).forEach(([c, t]) => { const li = document.createElement('li'), i = document.createElement('i'); if (c[0] === '#') i.style.background = c; else i.className = 'loc-' + c; li.append(i, t); u.append(li); }); return u; };
   const src = '底圖：經濟部地質調查及礦業管理中心，五十萬分之一(2000)與五萬分之一臺灣地質圖，經簡化重繪；紅點為約略位置。';
-  return { map, note, src, name: f => f.id === 'penghu_basalt' ? '澎湖群島' : NAME[f.region] };
+  // 三大煤層專用：台灣北半部，今天的分布加上由北往南三段當時的環境
+  const coal = s => {
+    const K2 = 2.05, ox = X(120.02), oy = Y(25.4), px = a => (X(a) - ox) * K2, py = b => (Y(b) - oy) * K2, WW = 640, HM = py(23.2), G = ['', '_central'].map(e => GEO.f[s.id + e] || (s.id === 'nanzhuang' && e ? GEO.f.dongkeng : null)).filter(Boolean), extra = s.id === 'nanzhuang' ? [GEO.f.shangfuji] : [];
+    const svg = el('svg', { viewBox: `0 0 ${WW} ${HM.toFixed(0)}`, class: 'x-map coal-map', role: 'img', 'aria-label': s.t + '今天的分布：' + s.b.map(b => b.join(',')).join(';') });
+    const g = el('g', { transform: `scale(${K2}) translate(${(-ox).toFixed(1)},${(-oy).toFixed(1)})` }), lay = (d, fill) => d && g.append(el('path', { d, fill, 'fill-rule': 'evenodd', transform: 'scale(.1)' }));
+    lay(GEO.coast, '#EFE9D6'); lay(GEO.u[G[0][0]][1], '#F2CF4A'); [...G, ...extra].forEach(q => lay(q[2], '#C2560A')); g.append(el('path', { d: GEO.coast, transform: 'scale(.1)', fill: 'none', stroke: '#16262B', 'stroke-width': 1.3, 'vector-effect': 'non-scaling-stroke' }));
+    svg.append(el('rect', { width: WW, height: HM, fill: '#BFDDE4' }), g);
+    const T = (x, y, t, c, a = 'start', f = 17) => svg.append(el('text', { x, y, class: c, 'text-anchor': a, 'font-size': f }, t));
+    [24.93, 24.32].forEach(b => svg.append(el('path', { d: `M0 ${py(b).toFixed(0)}H${WW}`, stroke: '#1B2A32', 'stroke-width': 1.2, 'stroke-dasharray': '6 5', opacity: .55 })));
+    [25.27, 24.74, 24.1].forEach((b, i) => { const y = py(b) + 4, [a, e, c] = s.b[i]; T(WW - 10, y, a, 'b', 'end', 21); T(WW - 10, y + 24, e, '', 'end', 16); T(WW - 10, y + 48, c, 'r', 'end', 17); });
+    ({ mushan: [[121.72, 25.15, '木山']], shidi: [[121.74, 25.026, '石底(平溪)']], nanzhuang: [[120.995, 24.597, '南莊'], [120.8, 23.51, '阿里山']] })[s.id].concat([[121.54, 25.05, '台北', 1], [120.97, 24.8, '新竹', 1], [120.68, 24.15, '台中', 1], [120.45, 23.48, '嘉義', 1]]).forEach(([a, b, t, city]) => { svg.append(el('circle', { cx: px(a), cy: py(b), r: city ? 3 : 6, fill: city ? '#47545A' : '#C81E1E', stroke: '#fff', 'stroke-width': city ? 0 : 1.5 })); const R = t === '阿里山'; T(px(a) + (R ? 10 : t[0] === '石' ? 2 : -9), py(b) + (t === '木山' ? -4 : t[0] === '石' ? -13 : 6), t, city ? '' : 'b', R ? 'start' : 'end', city ? 15 : 18); });
+    return svg;
+  };
+  return { map, coal, note, src, name: f => f.id === 'penghu_basalt' ? '澎湖群島' : NAME[f.region] };
 })();
 /* 浮動位置卡：在故事與 A2–A4 點選地層時出現；地層對比與立體堆積的說明欄裡另有同一張圖 */
 const LOC_CARD = () => {
@@ -2105,6 +2135,7 @@ const LOC_CARD = () => {
     const rift = i => () => { document.querySelectorAll('#rift > .x-tabs .btn')[i].click(); document.querySelector('.x-guide').hidden = true; at(document.querySelector('#rift>.eyebrow')); };
     const head = (id, text) => () => at([...document.querySelectorAll(`#${id} h3`)].find(e => e.textContent.startsWith(text)) || document.getElementById(id));
     const ilan = i => () => { document.querySelectorAll('#ilan > .x-tabs .btn')[i].click(); at(document.querySelector('#ilan>.eyebrow')); };
+    const coal = i => () => { document.querySelectorAll('#coal > .x-tabs .btn')[i].click(); at(document.querySelector('#coal>.eyebrow')); };
     const card = i => () => at(document.querySelectorAll('#theories .card')[i]);
     const sect = id => () => at(document.querySelector(`#${id}>.eyebrow`));
     const layer = id => () => TS.select(id, {scroll: true});
@@ -2124,7 +2155,9 @@ const LOC_CARD = () => {
       {q: '台北盆地怎麼形成的？', a: '北部原本受擠壓，岩層一片片往西推疊。約一百萬到八十萬年前改成拉開，山腳斷層東側往下掉，凹成盆地。河流帶來的礫石、砂和泥一層層填進去，西北角最厚約 670 公尺。',
         s: [...BASIN.steps.map(([t, x], i) => [t, x + '。', dig(i)]), ['盆地裡的五個單位', '由下往上點，看每一層是什麼泥沙。', () => { basin('tertiary')(); setTimeout(() => at(document.querySelector('#story .bs-ut')), 260); }], ['北部地層立體圖', '看每一層鋪在今天的哪裡。', sect('stack3d')]]},
       {q: '北部的火山從哪裡來？', a: '大屯與基隆一帶的火山約從 280 萬年前開始活動。一種說法是菲律賓海板塊往下鑽引起的；近年較多研究認為是造山之後地殼被拉開，岩漿才有路上來。兩種說法都還有人支持。',
-        s: [['大屯火山群', '它的位置、年代與最近的噴發。', layer('tatun')], ['火山為什麼出現', '活動時間和兩種主要看法。', event(6, 'northern-volcanism')], ['還沒定的事', '兩種說法各有什麼證據。', card(4)]]}
+        s: [['大屯火山群', '它的位置、年代與最近的噴發。', layer('tatun')], ['火山為什麼出現', '活動時間和兩種主要看法。', event(6, 'northern-volcanism')], ['還沒定的事', '兩種說法各有什麼證據。', card(4)]]},
+      {q: '台灣的煤，原本是哪裡的森林？', a: '是海岸的沼澤森林。大約 2,400 萬到 650 萬年前，台灣還沒有隆起，這裡是大陸東邊的海岸。海水退了三次，溼地森林就長出三次，樹木被泥沙埋住後變成煤，留下木山層、石底層和南莊層。海岸線每次停的位置不同，所以三層煤最好的地方也不一樣。',
+        s: [['木山層：第一次海退', '北部海岸的沼澤，基隆、台北一帶有煤。', coal(0)], ['石底層：第二次海退', '煤最多的一層，往南變成海。', coal(1)], ['南莊層：第三次海退', '分布最廣，新竹、苗栗的煤最好。', coal(2)], ['三層煤比一比', '同一層往南走，環境和煤怎麼變。', head('coal', '三層煤比一比')], ['放進整張年代表', '看三層煤和中間的海相地層誰先誰後。', () => { TS.select(null); at(document.querySelector('#compare>.eyebrow')); setTimeout(() => { const b = [...document.querySelectorAll('#compare .btn')].find(e => e.textContent.includes('三次海退')); if (b && b.getAttribute('aria-pressed') !== 'true' && !document.querySelector('#compare .tour-note:not([hidden])')) b.click(); }, 120); }]]}
     ];
 
     /* 下方的路線列：記得現在走到第幾步 */
@@ -2145,7 +2178,7 @@ const LOC_CARD = () => {
     };
 
     // 走路線時自己點了年代按鈕，步數跟著走
-    document.addEventListener('click', e => { if (!cur || !e.isTrusted) return; const b = e.target.closest('#rift > .x-tabs .btn, .x-mini, #ilan > .x-tabs .btn, .bs-tabs .btn'); if (b && cur === (b.closest('.bs-tabs') ? QS[4] : b.closest('#ilan') ? QS[3] : QS[1])) go([...b.parentNode.children].indexOf(b), false); });
+    document.addEventListener('click', e => { if (!cur || !e.isTrusted) return; const b = e.target.closest('#rift > .x-tabs .btn, .x-mini, #ilan > .x-tabs .btn, #coal > .x-tabs .btn, .bs-tabs .btn'); if (b && cur === (b.closest('.bs-tabs') ? QS[4] : b.closest('#coal') ? QS[6] : b.closest('#ilan') ? QS[3] : QS[1])) go([...b.parentNode.children].indexOf(b), false); });
 
     /* 問題按鈕與答案 */
     let shown = null;
@@ -3462,6 +3495,36 @@ void main(){vec4 a=P(p),b=P(o);vec2 v=(b.xy-a.xy)/px;v=length(v)<.001?vec2(1.,0.
     h('p', { class: 'x-p', text: '沖繩海槽何時開始張開仍有爭議。有研究認為約 1,000 萬年前已有第一期，中間停頓，約 200 萬年前起再度拉開，今天的宜蘭平原屬於後面這一期。' }),
     src([['Teng 等 2000,板片斷離', 'https://scholars.lib.ntu.edu.tw/server/api/core/bitstreams/69d5057f-7cce-4245-adc7-8366c7104358/content'], ['Chen 等 2001,龜山島定年', 'https://basin.earth.ncu.edu.tw/download/north_off_taiwan/ChenYG_etal_2001_Quarternary%20Science%20Reviews_A%20date%20for%20volcanic%20eruption%20inferred%20from%20a%20siltstone%20xenolith.pdf'], ['沖繩海槽兩期張裂', 'https://par.nsf.gov/servlets/purl/10571143'], ['宜蘭平原地殼變形', 'https://researchoutput.ncku.edu.tw/en/publications/the-crustal-deformation-of-the-ilan-plain-acted-as-a-westernmost-/']]));
 
+  /* ---------- 三大煤層：海退三次，煤留下三次 ----------
+     依據：國家文化記憶庫「煤層」(各層厚度、煤的多寡)、中文百科「台灣煤田」(可採層數與南北界線)、
+     續修臺北市志土地志(濱海相、煤層數)、中央大學盆地研究室明德水庫頁(南莊層往南轉海相)、吳與鄧等國科會報告(木山層堰洲島—潟湖、南莊層潮坪) */
+  (() => {
+    const ST = [
+      { id: 'mushan', t: '① 木山層', a: '約 2,400 萬–2,100 萬年前', sc: EVO_SCENES.co1, h: '第一次海退：大陸東緣長出第一片沼澤森林',
+        p: '海水退出去，河流帶來的泥沙把海岸填成低平的溼地。樹倒進積水的沼澤，缺少氧氣，還沒爛完就被泥蓋住，深埋以後變成煤。煤多半在這一層的上部。再往外是潟湖、沙洲和淺海，只堆砂和泥，沒有煤。',
+        b: [['基隆–台北', '河流平原與沼澤', '可採 2–3 層'], ['桃園–苗栗', '海岸、潟湖到淺海', '沒有可採煤層'], ['台中–嘉義', '沙洲後方的潟湖，到淺海', '只有零星的煤']] },
+      { id: 'shidi', t: '② 石底層', a: '約 2,000 萬–1,900 萬年前', sc: EVO_SCENES.co2, h: '第二次海退：煤最多、最值得開採的一層',
+        p: '海水淹進來堆了大寮層，又退出去。潮坪後面的溼地長滿樟科、殼斗科的闊葉樹，也有水杉。這一層煤層數最多、煤田最廣，北部的煤礦主要挖的就是它。同一時間，台中以南還在海裡，堆的是沒有煤的砂和泥。',
+        b: [['基隆–台北', '濱海平原、潮坪與沼澤', '可採 1–6 層，最重要'], ['桃園–苗栗', '海岸邊緣，海水影響變多', '往南煤層變少'], ['台中以南', '淺海', '沒有可採煤層']] },
+      { id: 'nanzhuang', t: '③ 南莊層', a: '約 1,250 萬–650 萬年前', sc: EVO_SCENES.co3, h: '第三次海退：分布最廣，最好的煤換到新竹、苗栗',
+        p: '經過幾百萬年的海洋時代，海再次退去。河口灣、潟湖和潮汐平原的邊緣又長出沼澤。這一層往南一直延伸到阿里山，是分布最廣的含煤地層，但是最好的煤在新竹、苗栗，北部反而很少。不久之後，台灣就要開始碰撞造山了。',
+        b: [['基隆–台北', '濱海平原', '煤少，多半不值得開採'], ['桃園–苗栗', '河口灣、潟湖與沼澤', '可採 2–5 層，最好'], ['台中–嘉義', '潮坪；再往南變成海', '沒有連續的可採煤層']] }];
+    const mapB = h('div'), secB = h('div'), hh = h('h3', { class: 'x-h' }), pp = h('p', { class: 'x-p', 'aria-live': 'polite' });
+    const tb = ST.map((s, i) => h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', text: s.t, onclick: () => show(i) }));
+    const show = i => { const s = ST[i]; tb.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); mapB.replaceChildren(LOC.coal(s));
+      secB.replaceChildren(h('div', { class: 'x-sec' }, render(s.sc(), { view: [0, 80, 1600, 660], fs: 32, onPick: pick, title: s.h + '的海岸剖面' }), h('span', { class: 'dir', text: '西' }), h('span', { class: 'dir r', text: '東' }))); hh.replaceChildren(s.h); pp.textContent = s.a + '。' + s.p; };
+    const cell = (s, i) => h('td', {}, h('b', { text: s.b[i][2] }), h('span', { text: s.b[i][1] }));
+    document.getElementById('coal').append(h('h2', { id: 'coal-h', text: '台灣的煤，是三片消失的海岸森林' }), h('div', { class: 'x-tabs', role: 'group', 'aria-label': '選擇煤層' }, tb),
+      h('p', { class: 'x-p x-lead', text: '海水退了三次，海岸沼澤就長出三次，留下木山層、石底層和南莊層。黑色短線是煤，夾在兩層煤之間的都是海裡的沉積。' }),
+      h('div', { class: 'x-two x-il' }, h('figure', {}, mapB, h('figcaption', { text: '今天露出地表的位置。橘色是地質圖直接標出名稱的範圍(只含已開放的圖幅)，黃色是五十萬分之一地質圖上包含它的單位。右邊文字是當時的環境。' })), h('div', { class: 'x-side' }, wide(secB, '海岸剖面，可左右捲動'), hh, pp)),
+      h('h3', { class: 'x-h coal-t', text: '三層煤比一比：為什麼北部挖石底層，苗栗挖南莊層？' }),
+      h('div', { class: 'x-scroll', tabindex: '0', role: 'group', 'aria-label': '三大煤層比較表，可左右捲動' }, h('table', { class: 'coal-tb' }, h('thead', {}, h('tr', {}, ['', '基隆–台北', '桃園–苗栗', '台中以南'].map(t => h('th', { scope: 'col', text: t })))),
+        h('tbody', {}, [...ST].reverse().map(s => h('tr', {}, h('th', { scope: 'row' }, h('button', { type: 'button', class: 'linkbtn', text: s.t.slice(2), onclick: () => pick(s.id) }), h('span', { text: s.a })), [0, 1, 2].map(i => cell(s, i))))))),
+      h('p', { class: 'x-p', text: '沼澤只能長在海陸交界的窄帶上。海岸線的位置每次不同，最好的煤也就跟著換地方；越往南越靠海，煤就變薄、變少。' }),
+      h('p', { class: 'x-p x-mn', text: '剖面是示意圖，厚度與海岸位置不是實測；橫向沒有扣除後來造山的壓縮。可採層數來自不同年代的調查，各文獻略有出入。苗栗的木山層，也有研究解釋為離岸較遠的淺海沉積。' }),
+      src([['國家文化記憶庫，基隆的煤層', 'https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Place&id=302270'], ['中文百科，台灣煤田', 'https://www.newton.com.tw/wiki/%E5%8F%B0%E7%81%A3%E7%85%A4%E7%94%B0'], ['續修臺北市志，土地志', 'https://www-ws.gov.taipei/001/Upload/430/relfile/41653/7561488/7bd8fd75-647f-4aab-9520-ca3da22a57c6.pdf'], ['中央大學，明德水庫野外路線', 'https://basin.earth.ncu.edu.tw/Virtual%20Field%20Trip/WF/Touwu%20Township-mingder%20dam.html'], ['國科會報告，台灣西部第三系層序地層', 'https://scholars.lib.ntu.edu.tw/server/api/core/bitstreams/12176b09-dcc2-4726-bfe8-bb1f641f57f5/content'], ['地質知識服務網，煤礦', 'https://twgeoref.gsmma.gov.tw/GipOpenWeb/wSite/ct?xItem=146505&ctNode=1233&mp=105']]));
+    show(0);
+  })();
   /* ---------- 宜蘭平原與龜山島：五步 ----------
      依據:Teng 1996/2000(極性翻轉)、Kang 等 2015(平原北側正斷層、基盤最深約 1,500 公尺)、Tsai 等 2021(海槽約 200 萬年前起張裂) */
   (() => {
@@ -3527,8 +3590,8 @@ LOC_CARD();
   /* ==================== 圖鑑式版面：重排頂列、首屏、六個問題與章節標題 ==================== */
   (() => {
     const h = (t, a = {}, ...k) => { const e = document.createElement(t); for (const i in a) { const v = a[i]; if (v == null) continue; if (i === 'text') e.textContent = v; else if (i === 'on') for (const n in v) e.addEventListener(n, v[n]); else e.setAttribute(i, v); } k.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
-    const N = ['start', 'story', 'geology', 'rift', 'ilan', 'polar', 'ranges', 'compare', 'stack3d', 'theories', 'about'];
-    const T = {start: '從問題找', story: '七章故事', geology: '地質學在學什麼', rift: '南海張開', ilan: '宜蘭與龜山島', polar: '南北隱沒', ranges: '三座山脈', compare: '地層對比', stack3d: '立體堆積', theories: '還在爭論的事', about: '關於'};
+    const N = ['start', 'story', 'geology', 'rift', 'ilan', 'polar', 'ranges', 'coal', 'compare', 'stack3d', 'theories', 'about'];
+    const T = {start: '從問題找', story: '七章故事', geology: '地質學在學什麼', rift: '南海張開', ilan: '宜蘭與龜山島', polar: '南北隱沒', ranges: '三座山脈', coal: '三大煤層', compare: '地層對比', stack3d: '立體堆積', theories: '還在爭論的事', about: '關於'};
     const no = id => String(N.indexOf(id) + 1).padStart(2, '0'), $ = s => document.querySelector(s), eb = (b, t, k) => h('p', {class: 'eyebrow' + (k ? ' k' : '')}, b && h('b', {text: b}), t);
     // 所有連結共用的落點：目標對齊固定列下緣，不留空白，主圖才放得進同一個畫面
     TS.at = (el, gap = 14) => { if (!el) return; const nav = $('#top').offsetHeight, cn = $('#story .ch-nav'), stuck = $('#story').contains(el) && getComputedStyle(cn).position === 'sticky' ? cn.offsetHeight : 0;
@@ -3539,8 +3602,8 @@ LOC_CARD();
     // 頂列：三個直接連結加三組選單；窄螢幕改成目錄面板
     const grp = (t, L) => h('details', {}, h('summary', {text: t}), h('div', {class: 'menu'}, L.map(i => link(i))));
     const mot = h('button', {type: 'button', on: {click: () => { $('#top .top-r>.btn').click(); setMot(); }}}), setMot = () => { mot.textContent = document.documentElement.classList.contains('reduced') || document.body.classList.contains('reduced') ? '動態 關' : '動態 開'; };
-    const nv = h('nav', {class: 'nv', 'aria-label': '區塊導覽'}, link('start'), link('story'), link('geology'), grp('專題', ['rift', 'ilan', 'polar', 'ranges']), grp('地層', ['compare', 'stack3d']), grp('更多', ['theories', 'about']), mot);
-    const toc = h('div', {class: 'toc', hidden: ''}, eb('', '開始'), ['start', 'story', 'geology'].map(i => link(i, 1)), eb('', '專題'), ['rift', 'ilan', 'polar', 'ranges'].map(i => link(i, 1)), eb('', '地層與其他'), ['compare', 'stack3d', 'theories', 'about'].map(i => link(i, 1)));
+    const nv = h('nav', {class: 'nv', 'aria-label': '區塊導覽'}, link('start'), link('story'), link('geology'), grp('專題', ['rift', 'ilan', 'polar', 'ranges', 'coal']), grp('地層', ['compare', 'stack3d']), grp('更多', ['theories', 'about']), mot);
+    const toc = h('div', {class: 'toc', hidden: ''}, eb('', '開始'), ['start', 'story', 'geology'].map(i => link(i, 1)), eb('', '專題'), ['rift', 'ilan', 'polar', 'ranges', 'coal'].map(i => link(i, 1)), eb('', '地層與其他'), ['compare', 'stack3d', 'theories', 'about'].map(i => link(i, 1)));
     const tb = h('button', {type: 'button', class: 'toc-b', 'aria-expanded': 'false', on: {click: () => { toc.hidden = !toc.hidden; tb.setAttribute('aria-expanded', String(!toc.hidden)); }}}, '目錄 ☰');
     const closeAll = () => { toc.hidden = true; tb.setAttribute('aria-expanded', 'false'); nv.querySelectorAll('details').forEach(d => { d.open = false; }); };
     document.addEventListener('click', e => { nv.querySelectorAll('details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });

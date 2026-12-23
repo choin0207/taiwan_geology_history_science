@@ -49,7 +49,7 @@ def ev(d):
 data('events',ev)
 # 結構
 sub('</style>',R('ui.css')+'</style>')
-sub('<section class="sheet" id="compare"',''.join('<section class="sheet" id="%s" aria-labelledby="%s-h"></section>\n'%(i,i) for i in('rift','ilan','polar','ranges'))+'<section class="sheet" id="compare"')
+sub('<section class="sheet" id="compare"',''.join('<section class="sheet" id="%s" aria-labelledby="%s-h"></section>\n'%(i,i) for i in('rift','ilan','polar','ranges','coal'))+'<section class="sheet" id="compare"')
 m=re.search(r'<meta name="claude:search" content="[^"]*">',t); t=t[:m.start()]+'<meta name="claude:search" content="台灣地質史互動網頁。七張可點選的地層剖面說明台灣從大陸邊緣、南海張裂到弧陸碰撞的形成過程,每塊沉積物由砂到泥標出粗細,並和下方逐章長高的地層柱連動。另有南海張裂平面圖、南北隱沒方向對照、雪山山脈中央山脈海岸山脈的岩石比較、各區地層對比表,以及北部十七層的可旋轉立體堆積圖。">'+t[m.end():]
 # app.js
 sub("/* 頂列、A 段故事舞台、C 段學說卡、D 段說明。依賴 core.js",R('evo-engine.js')+R('evo-scenes.js')+R('basin.js')+R('locator.js')+"/* 頂列、A 段故事舞台、C 段學說卡、D 段說明。依賴 core.js")
@@ -98,7 +98,7 @@ sub("    chBody.textContent = c.body;","""    chBody.textContent = c.body;
 # 台北盆地分步剖面:按鈕直接在下方展開圖;其他事件按鈕捲到清單並閃一下
 sub("on: {click: () => openEvent('taipei-basin')}})));","'aria-expanded': 'false', on: {click: e => {\n          const b = e.currentTarget, was = b.nextElementSibling;\n          if (was) was.remove(); else b.after(BASIN.make());\n          b.setAttribute('aria-expanded', String(!was));\n          b.textContent = was ? '看台北盆地怎麼陷落' : '收起台北盆地剖面';\n          if (!was) b.scrollIntoView({behavior: TS.behavior(), block: 'center'});\n        }}})));")
 sub("if (li) li.scrollIntoView({behavior: TS.behavior(), block: 'nearest'});","if (li) { li.scrollIntoView({behavior: TS.behavior(), block: 'center'}); li.classList.add('flash'); }")
-sub("\nTS.start();\n","\n"+R('sheets.js').replace('  /* ---------- A4 三座山脈 ---------- */',R('ilan.js')+'  /* ---------- A4 三座山脈 ---------- */',1)+"\nLOC_CARD();\nTS.start();\n")
+sub("\nTS.start();\n","\n"+R('sheets.js').replace('  /* ---------- A4 三座山脈 ---------- */',R('coal.js')+R('ilan.js')+'  /* ---------- A4 三座山脈 ---------- */',1)+"\nLOC_CARD();\nTS.start();\n")
 i=t.index("h('p', {class: 'about-p'"); t=t[:i]+"h('p', {class: 'about-p', text: '點選地層時的位置圖,改繪自經濟部地質調查及礦業管理中心的五十萬分之一臺灣地質圖(2000)與五萬分之一地質圖(地質雲開放資料,2026 年 12 月取得),依政府資料開放授權條款第 1 版使用。五十萬分之一圖由影像依圖例顏色轉成範圍並簡化;本頁地層比圖例細時,由兩份圖的重疊關係決定用哪個圖例單位代表。界線不能用於量測或工程。'}),\n    "+t[i:]
 
 # ---------- 讀者用語、入口與問題路線 ----------

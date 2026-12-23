@@ -7,7 +7,7 @@ const { EVO, EVO_SCENES } = vm.runInContext(code, ctx), res = {}, FS = [], Y = A
 for (const k of Object.keys(EVO_SCENES)) {
   const s = EVO_SCENES[k](), X = Array.from({ length: 1601 }, (_, i) => i), at = f => X.map(x => r1(+f(x)));
   const fid = z => { if (!z) return null; let i = FS.findIndex(q => q.z === z); if (i < 0) { FS.push({ z, k: at(z.k).map((_, x) => +z.k(x).toFixed(5)), g: Y.map(y => r1(z.g(y))) }); i = FS.length - 1; } return i; };
-  res[k] = { surf: at(s.surf), rough: at(s.rough || (() => 0)), fire: at(s.fire || (() => 0)), isles: s.isles || [], seed: s.seed || 7, smoke: s.smoke || [], magma: s.magma || [], rivers: s.rivers || [],
+  res[k] = { surf: at(s.surf), rough: at(s.rough || (() => 0)), fire: at(s.fire || (() => 0)), isles: s.isles || [], seed: s.seed || 7, smoke: s.smoke || [], magma: s.magma || [], rivers: s.rivers || [], swamp: s.swamp || null,
     under: (s.under || []).map(p => ({ mat: p.mat, pts: p.pts, d: p.d, top: p.top && at(p.top), bot: p.bot && at(p.bot) })), over: (s.over || []).map(p => ({ mat: p.mat, pts: p.pts })),
     bodies: (s.bodies || []).map(b => ({ id: b.id, mat: b.mat, old: !!b.old, fold: fid(b.fold), F: b.F && at(b.F), pts: b.pts, x0: b.x0 ?? 0, x1: b.x1 ?? 1600, z: b.z || [0, 0], coal: b.coal, g: b.g && at(b.g), top: b.top && at(b.top), bot: b.bot && at(b.bot) })) };
 }

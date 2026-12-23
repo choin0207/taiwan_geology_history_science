@@ -83,7 +83,20 @@ const LOC = (() => {
   };
   const note = f => { const u = document.createElement('ul'); u.className = 'loc-k'; lines(f).forEach(([c, t]) => { const li = document.createElement('li'), i = document.createElement('i'); if (c[0] === '#') i.style.background = c; else i.className = 'loc-' + c; li.append(i, t); u.append(li); }); return u; };
   const src = '底圖:經濟部地質調查及礦業管理中心,五十萬分之一(2000)與五萬分之一臺灣地質圖,經簡化重繪;紅點為約略位置。';
-  return { map, note, src, name: f => f.id === 'penghu_basalt' ? '澎湖群島' : NAME[f.region] };
+  // 三大煤層專用:台灣北半部,今天的分布加上由北往南三段當時的環境
+  const coal = s => {
+    const K2 = 2.05, ox = X(120.02), oy = Y(25.4), px = a => (X(a) - ox) * K2, py = b => (Y(b) - oy) * K2, WW = 640, HM = py(23.2), G = ['', '_central'].map(e => GEO.f[s.id + e] || (s.id === 'nanzhuang' && e ? GEO.f.dongkeng : null)).filter(Boolean), extra = s.id === 'nanzhuang' ? [GEO.f.shangfuji] : [];
+    const svg = el('svg', { viewBox: `0 0 ${WW} ${HM.toFixed(0)}`, class: 'x-map coal-map', role: 'img', 'aria-label': s.t + '今天的分布:' + s.b.map(b => b.join(',')).join(';') });
+    const g = el('g', { transform: `scale(${K2}) translate(${(-ox).toFixed(1)},${(-oy).toFixed(1)})` }), lay = (d, fill) => d && g.append(el('path', { d, fill, 'fill-rule': 'evenodd', transform: 'scale(.1)' }));
+    lay(GEO.coast, '#EFE9D6'); lay(GEO.u[G[0][0]][1], '#F2CF4A'); [...G, ...extra].forEach(q => lay(q[2], '#C2560A')); g.append(el('path', { d: GEO.coast, transform: 'scale(.1)', fill: 'none', stroke: '#16262B', 'stroke-width': 1.3, 'vector-effect': 'non-scaling-stroke' }));
+    svg.append(el('rect', { width: WW, height: HM, fill: '#BFDDE4' }), g);
+    const T = (x, y, t, c, a = 'start', f = 17) => svg.append(el('text', { x, y, class: c, 'text-anchor': a, 'font-size': f }, t));
+    [24.93, 24.32].forEach(b => svg.append(el('path', { d: `M0 ${py(b).toFixed(0)}H${WW}`, stroke: '#1B2A32', 'stroke-width': 1.2, 'stroke-dasharray': '6 5', opacity: .55 })));
+    [25.27, 24.74, 24.1].forEach((b, i) => { const y = py(b) + 4, [a, e, c] = s.b[i]; T(WW - 10, y, a, 'b', 'end', 21); T(WW - 10, y + 24, e, '', 'end', 16); T(WW - 10, y + 48, c, 'r', 'end', 17); });
+    ({ mushan: [[121.72, 25.15, '木山']], shidi: [[121.74, 25.026, '石底(平溪)']], nanzhuang: [[120.995, 24.597, '南莊'], [120.8, 23.51, '阿里山']] })[s.id].concat([[121.54, 25.05, '台北', 1], [120.97, 24.8, '新竹', 1], [120.68, 24.15, '台中', 1], [120.45, 23.48, '嘉義', 1]]).forEach(([a, b, t, city]) => { svg.append(el('circle', { cx: px(a), cy: py(b), r: city ? 3 : 6, fill: city ? '#47545A' : '#C81E1E', stroke: '#fff', 'stroke-width': city ? 0 : 1.5 })); const R = t === '阿里山'; T(px(a) + (R ? 10 : t[0] === '石' ? 2 : -9), py(b) + (t === '木山' ? -4 : t[0] === '石' ? -13 : 6), t, city ? '' : 'b', R ? 'start' : 'end', city ? 15 : 18); });
+    return svg;
+  };
+  return { map, coal, note, src, name: f => f.id === 'penghu_basalt' ? '澎湖群島' : NAME[f.region] };
 })();
 /* 浮動位置卡:在故事與 A2–A4 點選地層時出現;地層對比與立體堆積的說明欄裡另有同一張圖 */
 const LOC_CARD = () => {
