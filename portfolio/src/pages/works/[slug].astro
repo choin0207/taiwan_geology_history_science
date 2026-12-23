@@ -46,13 +46,14 @@ const button = 'inline-flex min-h-16 items-center justify-center rounded-full bg
             </p>
           </section>
         ) : (
-          <a href={url} target="_blank" rel="noopener" class="group relative block min-h-80 overflow-hidden rounded-2xl bg-mist">
+          <a href={url} target="_blank" rel="noopener" class="group block self-start overflow-hidden rounded-2xl bg-mist">
+            {/* 自訂封面照原比例完整顯示，說明放在圖下方，不遮住圖上的文字 */}
             {cover ? (
-              <Image src={cover} alt="" widths={[640, 1280]} sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 size-full object-cover" />
+              <Image src={cover} alt="" widths={[640, 1280]} sizes="(min-width: 1024px) 50vw, 100vw" class="h-auto w-full" />
             ) : (
-              <Fringe seed={work.id} class="absolute inset-0 size-full object-cover" />
+              <Fringe seed={work.id} class="aspect-16/10 w-full object-cover" />
             )}
-            <span class="absolute inset-x-4 bottom-4 rounded-xl bg-white px-6 py-5">
+            <span class="block px-6 py-5">
               <strong class="block text-xl group-hover:underline">在新分頁開啟作品</strong>
               <span class="text-ink-soft">這個作品的網站不開放嵌入預覽，請到原網頁操作。</span>
             </span>
