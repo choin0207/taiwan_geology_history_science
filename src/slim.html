@@ -1189,7 +1189,7 @@ const TS = (() => {
   const notice = h('p', { class: 'notice', role: 'status', hidden: true });
   const tourNote = h('p', { class: 'notice tour-note', role: 'status', hidden: true });
   const filterHead = h('summary', { text: '篩選' });
-  const filters = h('details', { open: wide(), ontoggle: () => filterStatus() }, filterHead,
+  const filters = h('details', { open: false, ontoggle: () => filterStatus() }, filterHead,
     h('div', { class: 'row', role: 'group', 'aria-label': '沉積環境' }, h('span', { class: 'cap', text: '沉積環境' }), envBtns,
       h('label', { class: 'check' }, secondBox, '也算次要環境')),
     h('div', { class: 'row' }, coalBtn, volcBtn, count));
@@ -1757,7 +1757,7 @@ const TS = (() => {
     if (inView && pending) { pending = false; toChapter(); } // 在別段換過章節,回到 B 段時補捲
   }, { rootMargin: '-25% 0px -25% 0px' }).observe(scroller.parentElement);
   const relayout = () => { if (!started) return; open = false; layout(); drawTour(); drawPanel(); };
-  mqWide.addEventListener('change', () => { filters.open = wide(); relayout(); });
+  mqWide.addEventListener('change', () => { relayout(); });
   mqPhone.addEventListener('change', () => { zoom = phone() ? 1.5 : 1; relayout(); });
 })();
 
@@ -2161,7 +2161,7 @@ void main(){vec4 a=P(p),b=P(o);vec2 v=(b.xy-a.xy)/px;v=length(v)<.001?vec2(1.,0.
 
   let queued = false;
   function draw() { if (!gl || queued) return; queued = true; requestAnimationFrame(now => { queued = false; if (fall < 1) { fall = clamp((now - fallT0) / 300, 0, 1); if (fall < 1) draw(); } const C = cam(); render(C); overlay(C); }); }
-  const resize = () => { const w = stage.clientWidth; if (!w) return; const hh = narrow.matches ? Math.min(w, innerHeight * .6) : matchMedia('(min-width:1200px)').matches ? w * .75 : w * .667; W = w; H = Math.round(hh); dpr = Math.min(2, devicePixelRatio || 1); stage.style.height = H + 'px'; for (const c of [cv, ov]) { c.width = W * dpr; c.height = H * dpr; } draw(); };
+  const resize = () => { const w = stage.clientWidth; if (!w) return; const hh = narrow.matches ? Math.min(w, innerHeight * .6) : matchMedia('(min-width:1200px)').matches ? Math.min(w * .75, Math.max(280, innerHeight - 360)) : narrow.matches ? w : Math.min(w * .667, Math.max(280, innerHeight - 360)); W = w; H = Math.round(hh); dpr = Math.min(2, devicePixelRatio || 1); stage.style.height = H + 'px'; for (const c of [cv, ov]) { c.width = W * dpr; c.height = H * dpr; } draw(); };
 
   /* ---------- 拖曳、觸控、鍵盤 ---------- */
   const pts = new Map(); let from = null, moved = false, pinch = null;

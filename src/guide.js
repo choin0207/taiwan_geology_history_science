@@ -1,19 +1,19 @@
   /* ---------- 入口、問題路線、地質學在學什麼 ----------
      放在故事模組的同一個閉包裡,直接用 h、goto、openEvent、TS。 */
   const ROUTE = (() => {
-    const at = (el, top = 72) => { // 捲到目標並閃一下,讓人看得出跳到哪裡
+    const at = (el, flash = el) => { // 捲到目標並閃一下,讓人看得出跳到哪裡
       if (!el) return;
-      scrollTo({top: Math.max(0, scrollY + el.getBoundingClientRect().top - top), behavior: TS.behavior()});
-      el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+      TS.at(el);
+      document.querySelectorAll('.hit').forEach(e => e.classList.remove('hit')); void flash.offsetWidth; flash.classList.add('hit');
     };
     const later = fn => setTimeout(fn, 60);
-    const chap = n => () => { if (CUR() !== n) TS.setChapter(n); later(() => at(subBox.hidden ? stageWrap : subBox, 130)); };
-    const sub = i => () => { if (CUR() !== 5) TS.setChapter(5); later(() => { goSub(5, i); at(subBox, 130); }); }; // 第 5 章的 ① ②
-    const rift = i => () => { document.querySelectorAll('#rift > .x-tabs .btn')[i].click(); document.querySelector('.x-guide').hidden = true; at(document.getElementById('rift')); };
+    const chap = n => () => { if (CUR() !== n) TS.setChapter(n); later(() => at(document.querySelector('#story .plate'), stageWrap)); };
+    const sub = i => () => { if (CUR() !== 5) TS.setChapter(5); later(() => { goSub(5, i); at(document.querySelector('#story .plate'), subBox); }); }; // 第 5 章的 ① ②
+    const rift = i => () => { document.querySelectorAll('#rift > .x-tabs .btn')[i].click(); document.querySelector('.x-guide').hidden = true; at(document.querySelector('#rift>.eyebrow')); };
     const head = (id, text) => () => at([...document.querySelectorAll(`#${id} h3`)].find(e => e.textContent.startsWith(text)) || document.getElementById(id));
-    const ilan = i => () => { document.querySelectorAll('#ilan > .x-tabs .btn')[i].click(); at(document.getElementById('ilan')); };
+    const ilan = i => () => { document.querySelectorAll('#ilan > .x-tabs .btn')[i].click(); at(document.querySelector('#ilan>.eyebrow')); };
     const card = i => () => at(document.querySelectorAll('#theories .card')[i]);
-    const sect = id => () => at(document.getElementById(id));
+    const sect = id => () => at(document.querySelector(`#${id}>.eyebrow`));
     const layer = id => () => TS.select(id, {scroll: true});
     const basin = id => () => { if (CUR() !== 7) TS.setChapter(7); later(() => { BASIN.open(id || 'songshan'); later(() => at(document.querySelector('#story .bs'))); }); };
     const dig = i => () => { if (CUR() !== 7) TS.setChapter(7); later(() => { if (!document.querySelector('.bs')) BASIN.open('songshan'); later(() => { document.querySelectorAll('.bs-tabs .btn')[i].click(); at(document.querySelector('.bs')); }); }); }; // 盆地分步圖的第 i 個年代
@@ -65,7 +65,7 @@
       answer.replaceChildren(h('div', {class: 'qa-a'}, h('h3', {text: q.q}), h('p', {text: q.a}), h('button', {type: 'button', class: 'btn primary', text: '帶我一步一步看 →', on: {click: () => run(0)}})),
         h('div', {class: 'qa-s'}, h('p', {class: 'qa-t', text: '想看完整的過程,依這個順序:'}), h('ol', {}, q.s.map((s, i) => h('li', {}, h('button', {type: 'button', class: 'rt-s', on: {click: () => run(i)}}, h('b', {text: s[0]}), h('span', {text: s[1]})))))));
       paint();
-      const r = answer.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 60) scrollTo({top: scrollY + r.top - 130, behavior: TS.behavior()});
+      const r = answer.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 60) TS.at(answer);
     };
     const btns = QS.map(q => h('button', {type: 'button', class: 'q-b', 'aria-expanded': 'false', text: q.q, on: {click: () => show(q)}}));
 

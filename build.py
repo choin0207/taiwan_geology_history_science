@@ -85,7 +85,7 @@ sub("text: '上一章', on:","text: '← 上一章', on:"); sub("text: '下一�
 sub("const navRow = h('div', {class: 'ch-nav'}, prevBtn, nextBtn);","const navLab = h('div', {class: 'nav-lab'});\n  const navRow = h('div', {class: 'ch-nav', role: 'group', 'aria-label': '換章'}, prevBtn, navLab, nextBtn);")
 sub("    prevBtn.disabled = n === 1;","    navLab.replaceChildren(h('b', {text: `第 ${n} 章/共 7 章`}), h('span', {text: c.title}));\n    prevBtn.disabled = n === 1;")
 i=t.index("      const r = stageWrap.getBoundingClientRect();"); i=t.rindex("    if (mobile.matches) {",0,i); j=t.index("    }\n",t.index("scrollIntoView",i))+6
-t=t[:i]+"    const goal = subBox.hidden ? stageWrap : subBox, gt = goal.getBoundingClientRect().top;\n    if (gt < navRow.getBoundingClientRect().bottom - 8 && scrollY > 0 || mobile.matches && scrollY > 0 && gt > innerHeight) goal.scrollIntoView({behavior: TS.behavior(), block: 'start'});\n"+t[j:]
+t=t[:i]+"    const sr = story.getBoundingClientRect(); // 正在看七章故事時,換章後讓整個畫面對齊新的一章\n    if (scrollY > 0 && sr.top < innerHeight * .5 && sr.bottom > 200 && TS.plate) TS.plate();\n"+t[j:]
 sub("    h('div', {class: 'st-grid'}, stLeft, panel));","    navRow, h('div', {class: 'st-grid'}, stLeft, panel));")
 sub('chBody, live, navRow, boxes)','chBody, live, boxes)')
 # 地層位置圖:浮動卡 + 兩個說明欄
@@ -163,7 +163,7 @@ t=t[:a]+"""    h('div', {class: 'ab'}, [
 t=t.replace('<script type="application/json" id="data-north3d">','<script type="application/json" id="data-geo">'+R('geo.json')+'</script>\n<script type="application/json" id="data-north3d">',1)
 import os
 # 圖鑑式設計:樣式接在最後,版面重排在地圖卡片之後執行;實景底圖另存 art/*.webp
-sub('</style>',R('atlas.css')+('main>#geology,main>#rift,main>#ilan,main>#polar,main>#ranges,main>#compare,main>#stack3d,main>#theories,main>#about,#start .qa,#start .st-m,#story .to-cmp,.nv details,.nv a[data-to=geology],.toc a:not([data-to=start]):not([data-to=story]),.toc .eyebrow~.eyebrow,.hero-s a,.ft a{display:none!important}' if os.environ.get('SAMPLE') else '')+'</style>')
+sub('</style>',R('atlas.css')+R('view.css')+('main>#geology,main>#rift,main>#ilan,main>#polar,main>#ranges,main>#compare,main>#stack3d,main>#theories,main>#about,#start .qa,#start .st-m,#story .to-cmp,.nv details,.nv a[data-to=geology],.toc a:not([data-to=start]):not([data-to=story]),.toc .eyebrow~.eyebrow,.hero-s a,.ft a{display:none!important}' if os.environ.get('SAMPLE') else '')+'</style>')
 sub('\nLOC_CARD();','\nLOC_CARD();\n'+R('atlas.js'))
 arts=sorted(f[:-5] for f in os.listdir(S+'site/art') if f.endswith('.webp') and f!='tx.webp')
 sub('  return { ART, el, patterns,','  for (const k of '+repr(arts)+") ART[k] = `art/${k}.webp`;\n  return { ART, el, patterns,")

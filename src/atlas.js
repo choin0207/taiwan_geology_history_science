@@ -4,7 +4,11 @@
     const N = ['start', 'story', 'geology', 'rift', 'ilan', 'polar', 'ranges', 'compare', 'stack3d', 'theories', 'about'];
     const T = {start: '從問題找', story: '七章故事', geology: '地質學在學什麼', rift: '南海張開', ilan: '宜蘭與龜山島', polar: '南北隱沒', ranges: '三座山脈', compare: '地層對比', stack3d: '立體堆積', theories: '還在爭論的事', about: '關於'};
     const no = id => String(N.indexOf(id) + 1).padStart(2, '0'), $ = s => document.querySelector(s), eb = (b, t, k) => h('p', {class: 'eyebrow' + (k ? ' k' : '')}, b && h('b', {text: b}), t);
-    const jump = id => e => { e.preventDefault(); closeAll(); $('#' + id).scrollIntoView({behavior: TS.behavior(), block: 'start'}); };
+    // 所有連結共用的落點:目標對齊固定列下緣,不留空白,主圖才放得進同一個畫面
+    TS.at = (el, gap = 14) => { if (!el) return; const nav = $('#top').offsetHeight, cn = $('#story .ch-nav'), stuck = $('#story').contains(el) && getComputedStyle(cn).position === 'sticky' ? cn.offsetHeight : 0;
+      scrollTo({top: Math.max(0, scrollY + el.getBoundingClientRect().top - nav - stuck - gap), behavior: TS.behavior()}); };
+    TS.plate = () => TS.at($('#story .plate'));
+    const jump = id => e => { e.preventDefault(); closeAll(); if (id === 'story') TS.plate(); else TS.at($('#' + id + '>.eyebrow')); };
     const link = (id, num) => h('a', {href: '#' + id, 'data-to': id, on: {click: jump(id)}}, num && h('b', {text: no(id)}), T[id]);
     // 頂列:三個直接連結加三組選單;窄螢幕改成目錄面板
     const grp = (t, L) => h('details', {}, h('summary', {text: t}), h('div', {class: 'menu'}, L.map(i => link(i))));
@@ -20,20 +24,20 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) nv.querySelectorAll('a[data-to]').forEach(a => a.toggleAttribute('aria-current', a.dataset.to === e.target.id)); }), {rootMargin: '-45% 0px -50% 0px'});
     N.forEach(id => { const s = $('#' + id); io.observe(s); s.prepend(eb(no(id), T[id])); });
     // 年代尺:七章
-    const rulers = [], ruler = full => { const r = h('ol', {class: 'ruler', 'aria-label': '七章年代'}, TS.chapters.map(c => h('li', {}, h('button', {type: 'button', 'data-n': c.n, 'aria-label': `第 ${c.n} 章:${c.title}`, on: {click: () => { TS.setChapter(c.n); if (full) $('#story .ch-head').scrollIntoView({behavior: TS.behavior(), block: 'start'}); }}}, h('span', {class: 'n', text: c.n}), h('span', {class: 'a', text: c.image_age_label.replace('約 ', '')}), full && h('span', {class: 't', text: c.title}))))); rulers.push(r); return r; };
+    const rulers = [], ruler = full => { const r = h('ol', {class: 'ruler', 'aria-label': '七章年代'}, TS.chapters.map(c => h('li', {}, h('button', {type: 'button', 'data-n': c.n, 'aria-label': `第 ${c.n} 章:${c.title}`, on: {click: () => { TS.setChapter(c.n); if (full) TS.plate(); }}}, h('span', {class: 'n', text: c.n}), h('span', {class: 'a', text: c.image_age_label.replace('約 ', '')}), full && h('span', {class: 't', text: c.title}))))); rulers.push(r); return r; };
     // 首屏:第 6 章剖面當主視覺,只放四個地名
     const hs = EVO.render({surf: () => 0, art: EVO.ART[6]}, {labels: false, title: '今天之前不久的台灣,由西向東切開'}); hs.querySelectorAll('.evo-top').forEach(e => e.remove());
     const ht = EVO.el('svg', {viewBox: hs.getAttribute('viewBox'), 'aria-hidden': 'true'}); // 地名另放一層,不跟著圖的上緣淡出
     [[250, 455, '歐亞大陸'], [470, 236, '西部麓山帶'], [800, 92, '中央山脈'], [1215, 200, '海岸山脈的前身'], [1430, 560, '菲律賓海板塊']].forEach(([x, y, t]) => ht.append(EVO.el('text', {x, y, class: 'evo-t', 'text-anchor': 'middle', 'font-size': 24}, t)));
     const go = f => h('button', {type: 'button', class: 'btn primary', text: f, on: {click: jump('story')}});
-    $('main').prepend(h('div', {class: 'hero'}, h('div', {class: 'hero-h'}, h('div', {}, eb('', '2.7 億年前到今天'), h('h2', {text: '台灣地層成長史'})), h('div', {class: 'hero-s'}, h('p', {text: '台灣是怎麼從海裡長出來的?切開地殼,從一層一層的石頭看起。'}), h('div', {}, go('從頭看七章故事 →'), h('a', {href: '#geology', text: '地質學在學什麼', on: {click: jump('geology')}})))),
+    $('main').prepend(h('div', {class: 'hero'}, h('div', {class: 'hero-h'}, h('div', {}, eb('', '2.7 億年前到今天'), h('h2', {text: '台灣地層成長史'})), h('div', {class: 'hero-s'}, h('p', {text: '台灣是怎麼從海裡長出來的?切開地殼,從一層一層的石頭看起。'}), h('div', {}, go('回到還沒有台灣的時候 →'), h('a', {href: '#geology', text: '地質學在學什麼', on: {click: jump('geology')}})))),
       h('figure', {class: 'hero-f'}, h('div', {class: 'cut'}, hs), h('div', {class: 'cut tx'}, ht), h('figcaption', {class: 'cap'}, h('b', {}, '圖版 ', h('i', {text: '6'})), '把台灣由西向東切開:擠壓讓地層彎成褶皺,再沿斷層一片一片往西疊', h('span', {class: 'r', text: '示意圖,非實際比例'}))), ruler(true)));
     // 六個問題:改成目錄條目
     $('#start .q-g').querySelectorAll('.q-b').forEach((b, i) => { const t = b.textContent; b.replaceChildren(h('b', {text: String(i + 1).padStart(2, '0')}), h('span', {text: t}), h('i', {text: '→', 'aria-hidden': 'true'})); });
     $('#start .st-m').querySelectorAll('.btn').forEach(b => b.remove());
     // 章節標題與圖說
-    const head = h('div', {class: 'ch-head'}); $('#story .st-grid').before(head);
-    const cap = h('figcaption', {class: 'cap'}); $('#story .st-wrap').after(cap);
+    const head = h('div', {class: 'ch-head'}), cap = h('figcaption', {class: 'cap'}), plate = h('div', {class: 'plate'}); $('#story .st-grid').before(plate);
+    plate.append(head, $('#story .st-left>.sub'), h('figure', {class: 'plate-f', style: 'margin:0'}, $('#story .st-wrap'), cap));
     const lg = $('#story .st-gr'); lg.before(eb('', '怎麼讀這張圖', 1)); [...lg.children].slice(4).forEach(e => e.remove());
     const ic = (d, t) => { const s = h('span', {class: 'lg'}); s.innerHTML = `<svg width="46" height="18" viewBox="0 0 46 18" aria-hidden="true">${d}</svg>`; s.append(t); return s; };
     lg.append(ic('<path d="M2 9H34" stroke="#1B2A32" stroke-opacity=".55" stroke-width="7"/><path d="M2 9H34" stroke="#FFFDF7" stroke-width="4" stroke-dasharray="9 5"/><path d="M32 2L44 9L32 16z" fill="#FFFDF7" stroke="#1B2A32"/>', '泥沙搬運方向'), ic('<path d="M2 9H44" stroke="#9B1C1C" stroke-width="3.5"/><path d="M10 9h9l-4.5-7zM28 9h9l-4.5-7z" fill="#9B1C1C"/>', '逆衝斷層(齒在往上爬的那一側)'), ic('<rect x="2" y="2" width="42" height="14" fill="#FFFDF7" stroke="#1B2A32"/>', '可以點的地層'));
@@ -44,7 +48,7 @@
     // 北部火山、台北盆地、南北隱沒的說明框:移到圖例下方,按鈕旁邊就能展開圖
     lg.after($('#story .st-boxes'));
     const upd = () => { const n = TS.state.chapter, c = TS.chapters.find(x => x.n === n); if (!c) return;
-      head.replaceChildren(h('div', {class: 'no', text: n}), h('div', {}, eb('', c.image_age_label), h('h3', {text: c.title})), h('p', {class: 'tx'}, c.body, n === 2 || n === 3 ? h('button', {type: 'button', class: 'in-link', text: '想了解南海怎麼張開,看分步圖 ↓', on: {click: () => document.dispatchEvent(new CustomEvent('rift:open', {detail: {step: n - 2, chapter: n}}))}}) : ''));
+      head.replaceChildren(h('div', {class: 'ch-hd'}, h('div', {class: 'no', text: n}), h('div', {}, eb('第 ' + n + ' 章', c.image_age_label), h('h3', {text: c.title}))), h('p', {class: 'tx'}, c.body, n === 2 || n === 3 ? h('button', {type: 'button', class: 'in-link', text: '想了解南海怎麼張開,看分步圖 ↓', on: {click: () => document.dispatchEvent(new CustomEvent('rift:open', {detail: {step: n - 2, chapter: n}}))}}) : ''));
       cap.replaceChildren(h('b', {}, '圖版 ', h('i', {text: n})), c.image_age_label, h('span', {class: 'r', text: '示意圖,非實際比例,垂直方向放大過'})); src.hidden = n < 5; $('#story .rk').previousElementSibling.hidden = n < 2;
       rulers.forEach(r => r.querySelectorAll('button').forEach(b => +b.dataset.n === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
       document.querySelectorAll('#story .rk-n').forEach(e => { e.style.setProperty('--c', e.style.background || e.style.backgroundColor); }); };
