@@ -69,7 +69,7 @@ AGE={
  'guanyinshan':'地方志記載最早約 60 萬年前噴發。結束時間約 20 萬年前,是用北部火山第二期的結束時間推測的。',
  'pengjia':'研討會論文測得兩個年代:熔岩約 26.8 萬年前(誤差 1.9 萬年),較晚的岩脈約 11.9 萬年前(誤差 1.2 萬年)。',
  'mianhua':'地表岩石非常年輕,年輕到定年方法分辨不出來;較早的說法是 40 萬年以上。圖上畫到現在,並不表示有歷史噴發紀錄。',
- 'guishan':'約 7,000 年內至少噴發過 4 次,最後一次的年代還不清楚。圖上畫到現在,表示噴氣與溫泉活動仍在進行。',
+ 'guishan':'被岩漿捕獲的粉砂岩測得約 7,000 年前(Chen 等人 2001),上方還有兩層熔岩流和兩層火山碎屑岩,所以推斷至少噴發過四次。最後一次的年代還不清楚。圖上畫到現在,表示噴氣與溫泉活動仍在進行。',
  'xiaolanyu':'只知道屬於更新世,而且近一萬年沒有噴發的證據。圖上的長條涵蓋整個更新世,不表示噴發持續這麼久。',
  'penghu_basalt':'多數研究為約 1,600 萬–800 萬年前,也有 1,740 萬–820 萬年前的說法。花嶼的安山岩更老,不屬於這一層。',
  'kending':'泥質部分多含晚中新世的有孔蟲化石,少數混入上新世到更新世的化石。混雜的時間約在 700 萬–100 萬年前,確切時間仍有爭議。',
@@ -150,6 +150,8 @@ def apply(data):
     _apply0(data)
     def G(d):
         for f in d:
-            if f['id']=='meixi': f.update(lithology_zh='灰色細至中粒變質砂岩,夾薄層板岩或硬頁岩',environment_zh='濱海到陸棚淺海,受暴風浪與海流影響',age_confidence='low',where_to_see='武陵農場有勝溪河谷、南投仁愛鄉人止關',sources=['lee1997lishan','gsmma_wujie']+f['sources'],age_note='年代還有爭議。Lee 等人(1997)列為晚漸新世;武界的微化石指向始新世晚期至漸新世早期,當地另有更老的有孔蟲,可能是從較老地層搬運來的。它相當於四稜砂岩往南的延伸,圖上先用相同的年代。')
+            if f['id']=='meixi': f.update(lithology_zh='灰色細至中粒變質砂岩,夾薄層板岩或硬頁岩',environment_zh='濱海到陸棚淺海,受暴風浪與海流影響',age_confidence='low',where_to_see='武陵農場有勝溪河谷、南投仁愛鄉人止關',sources=['lee1997lishan','gsmma_wujie']+f['sources'],age_top=23,age_base=28,correlates=['shuichangliu','datongshan','wuzhishan'],story='南投埔里東邊的山裡，砂岩和板岩一層夾著一層，這就是眉溪砂岩。暴風浪和海流搬運過這些砂，說明當時是離岸不遠的淺海。往北走，砂岩變得更厚、更粗，換成四稜砂岩。',age_note='這裡採用晚漸新世，約 2,800 萬到 2,300 萬年前(Lee 等人 1997 列為晚漸新世)，上下邊界是估計值。年代還有爭議：武界的微化石指向始新世晚期至漸新世早期，當地另有更老的有孔蟲，可能是從較老地層搬運來的。')
+            if f['id'] in ('siling','bailing'): f['correlates']=[c for c in f['correlates'] if c!='meixi']
+            if f['id']=='guishan': f['sources']=['chen2001guishan','lym_guishan']+f['sources']
             if f['id']=='tianxiang-schist': f['provenance']='華南大陸;砂粒中的鋯石年齡集中在約 2 億、1.6 億、1.2 億與 1.1 億年前'
     data('formations',G)

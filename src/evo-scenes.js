@@ -60,7 +60,7 @@ const EVO_SCENES = (() => {
     const at = (k, x) => typeof k === 'function' ? k(x) : k, cut = upto ? k => x => mix(Uc(x), fullTop(x), at(k, x)) : k => x => mix(Uc(x), surf(x), at(k, x) / .4);
     const q = smooth(m([[540, 0], [680, .15]])), g = smooth(m([[200, .97], [420, .88], [650, .7], [820, .45], [1000, .22], [1240, .04]]));
     const b = [{ id: 'dajian', label: '張裂期:白冷・達見・佳陽', at: [800 * f, 583], g: x => clamp(g(x) + .1, 0, 1), top: Uc, bot: B, x0: 626 * f, x1: 1005 * f }, { id: 'pilushan', label: '畢祿山層', at: [1105 * f, 593], g: c(.15), top: Uc, bot: B, x0: 1005 * f, x1: 1240 * f },
-      { id: 'siling', label: '四稜砂岩・眉溪砂岩', at: [800 * f, 512], g: x => clamp(g(x) + .22, 0, .95), top: cut(q), bot: Uc, x0: 545 * f, x1: 1010 * f },
+      { id: 'siling', label: '四稜砂岩', at: [800 * f, 512], g: x => clamp(g(x) + .22, 0, .95), top: cut(q), bot: Uc, x0: 545 * f, x1: 1010 * f },
       { z: [0,1], id: 'wuzhishan', label: '五指山層', at: [570 * f, 446], g, top: cut(.4), bot: cut(q), x0: 250 * f, x1: 700 * f }, { z: [1,1], id: 'datongshan', label: '乾溝層・大桶山層', at: [850 * f, 470], g, top: cut(.4), bot: cut(q), x0: 700 * f, x1: 1010 * f },
       { z: [1,0], id: 'likuan', label: '禮觀層', at: [1078 * f, 512], g, top: cut(.4), bot: cut(q), x0: 1010 * f, x1: 1240 * f }];
     if (upto) b.push({ z: [0,1], id: 'mushan', label: '木山層(煤)', at: [560 * f, 415], g, top: cut(.55), bot: cut(.4), x0: 250 * f, x1: 900 * f, coal: [330 * f, 560 * f] }, { z: [0,1], id: 'daliao', label: '大寮層', at: [590 * f, 389], g: x => g(x) - .14, top: cut(.7), bot: cut(.55), x0: 250 * f, x1: 900 * f },
