@@ -42,3 +42,7 @@ body{--rb:0px;--vh:calc(100vh - var(--nav-h) - var(--rb))}body.has-rt{--rb:var(-
 /* 南海專題:點開才看的名詞解釋與延伸閱讀 */
 .x-more{border-top:1px solid var(--line);max-width:860px}.x-more+.x-more{border-bottom:1px solid var(--line)}.x-more>summary{padding:14px 0;min-height:44px;box-sizing:border-box;cursor:pointer;font:600 18px/1.5 var(--serif);color:var(--rust)}.x-more>div{padding:0 0 18px}.x-more h4{font:600 18px/1.5 var(--serif);margin:20px 0 4px}
 .x-tb{width:100%;border-collapse:collapse;border-top:1px solid var(--ink);margin:6px 0 12px}.x-tb th,.x-tb td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:16px;line-height:1.65}.x-tb tbody th{width:9em;font-weight:700}.x-tb thead th{font-size:14px;color:var(--ink2)}
+.tx .pg{display:block}.tx .pg+.pg{margin-top:.6em}.plate .sub p{white-space:pre-line}
+.rg-n{display:block;margin-top:.8em;padding-top:.8em;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
+#compare .intro{max-width:none}
+.ch-head .in-link{text-align:left;margin-top:.6em}

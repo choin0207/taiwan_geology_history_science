@@ -130,7 +130,7 @@
     svg.append(T(X(123.75), Y(21.15), '每年約 8 公分', 'y', 'middle', 16));
     return svg;
   };
-  const P3 = [{ n: '北', k: 'pn', d: ['南', '北'], t: '北邊:菲律賓海板塊向北,鑽到歐亞板塊底下', p: '上方的歐亞大陸地殼被拉開,形成沖繩海槽。裂口往西收窄,切進陸地就是下陷的宜蘭平原。龜山島是裂口西南端的火山,約 7,000 年前噴發過。' }, { n: '中', k: 7, d: ['西', '東'], t: '中間:兩個板塊正面碰撞', p: '大陸地殼太輕,鑽不下去,岩石被擠成山。花東縱谷是兩個板塊的接縫。' }, { n: '南', k: 'ps', d: ['西', '東'], t: '南邊:歐亞板塊向東,鑽到菲律賓海板塊底下', p: '下沉的是屬於歐亞板塊的南海海底。刮下的沉積物堆成恆春海脊,岩漿形成呂宋島弧的蘭嶼、綠島。' }];
+  const P3 = [{ n: '北', k: 'pn', d: ['南', '北'], t: '北邊：菲律賓海板塊向北隱沒', p: '菲律賓海板塊往北鑽到歐亞板塊底下。上方的歐亞大陸地殼被拉開，形成沖繩海槽。裂口往西逐漸收窄，切進陸地，下陷的地方就是宜蘭平原。龜山島位在裂口西南端，約 7,000 年前曾經噴發，之後又噴發過幾次。' }, { n: '中', k: 7, d: ['西', '東'], t: '中間：兩個板塊正面碰撞', p: '大陸地殼太輕，鑽不下去，岩石受到擠壓，隆起成山。今天的花東縱谷，就是兩個板塊的接縫。' }, { n: '南', k: 'ps', d: ['西', '東'], t: '南邊：歐亞板塊向東隱沒', p: '歐亞板塊向東鑽到菲律賓海板塊底下。往下沉的是屬於歐亞板塊的南海海底。從海底刮下來的沉積物堆成恆春海脊。岩漿往上冒，形成呂宋島弧的蘭嶼與綠島。' }];
   // Teng 等(2000)的板片斷離:由南到北三個位置,也等於先後三個階段
   const breakoff = m => {
     const U = nextId(), svg = el('svg', { viewBox: '0 0 420 230', class: 'x-model', role: 'img', 'aria-label': m.t }), d = arrowDefs(svg, U); patterns(d, U);
@@ -142,7 +142,7 @@
     svg.append(T(8, 22, '西', 'd', 'start', 13), T(412, 22, '東', 'd', 'end', 13), T(60, 92, '歐亞大陸', 'd', 'middle', 13));
     return h('article', { class: 'x-card' }, svg, h('h4', { text: m.t }), h('p', { text: m.p }));
   };
-  document.getElementById('polar').append(h('span', { class: 'no', text: 'A3' }), h('h2', { id: 'polar-h', text: '南北隱沒方向相反,北邊因此拉出宜蘭平原' }), h('div', { class: 'x-two' }, h('figure', { class: 'x-stick' }, pmap(), h('figcaption', { text: '紅線的三角形指向上覆板塊。橘色是正在拉開的地方。虛線是右側三條剖面的位置;海溝位置為示意。' })),
+  document.getElementById('polar').append(h('span', { class: 'no', text: 'A3' }), h('h2', { id: 'polar-h', text: '同樣是兩個板塊，為什麼到了台灣南北，往下鑽的卻不同？' }), h('div', { class: 'x-two' }, h('figure', { class: 'x-stick' }, pmap(), h('figcaption', { text: '紅線的三角形指向上覆板塊。橘色是正在拉開的地方。虛線是右側三條剖面的位置;海溝位置為示意。' })),
     h('div', { class: 'x-stack' }, P3.map(q => h('article', {}, h('h3', { class: 'x-h' }, h('span', { class: 'x-n', text: q.n }), q.t), wide(h('div', { class: 'x-sec' }, render(EVO_SCENES[q.k](), { view: [0, 80, 1600, 660], fs: 32, onPick: pick, title: q.t }), h('span', { class: 'dir', text: q.d[0] }), h('span', { class: 'dir r', text: q.d[1] })), q.t + ',可左右捲動'), h('p', { class: 'x-p', text: q.p }))))),
     h('h3', { class: 'x-h', text: '方向為什麼會翻轉:下沉的板片斷掉了' }), h('p', { class: 'x-p', text: 'Teng 等人(2000)提出,大陸地殼浮著、前端的海洋板片繼續往下拉,兩者之間被扯薄而斷開。斷離由琉球南部開始,像拉鍊往西南傳。所以由南往北走,看到的就是先後三個階段。' }),
     h('div', { class: 'x-three' }, [{ k: 1, t: '1 南部:仍在隱沒', p: '歐亞板片完整相連,把大陸邊緣拖進隱沒帶。' }, { k: 2, t: '2 中部:正在斷開', p: '大陸地殼卡住,板片被扯薄。上方仍在擠壓造山。' }, { k: 3, t: '3 東北部:已經斷離', p: '板片沉落後留下空隙,菲律賓海板塊移入並向北隱沒。擠壓減弱,山體轉為拉張與垮落。' }].map(breakoff)), h('p', { class: 'x-p', text: '這是一種解釋。也有模型認為翻轉承襲自更早的隱沒,參見故事第 7 章的「隱沒方向翻轉」。' }),
@@ -156,7 +156,7 @@
     { t: '海岸山脈', c: '#B8634A', o: '菲律賓海板塊上的呂宋火山島弧', a: '約 1,500 萬年前至今', w: '海底火山與火山島,四周是深海盆地與珊瑚礁', m: '大致沒有區域變質', s: '安山岩與火山角礫岩為底,上面蓋濁流砂泥,西側夾利吉混同層', e: '石梯坪、都蘭山、利吉惡地', r: [['andesite', '安山岩', 'tuluanshan'], ['turbidite', '濁流砂泥', 'paliwan'], ['melange', '混同層', 'lichi'], ['reef', '礁石灰岩', 'kangkou-limestone']] }];
   const sw = m => { const U = nextId(), s = el('svg', { viewBox: '0 0 96 64', class: 'x-sw', 'aria-hidden': 'true' }), d = el('defs'); patterns(d, U); s.append(d, el('rect', { width: 96, height: 64, fill: `url(#${U}${m})` })); return s; };
   const rs = EVO_SCENES[7](); rs.notes = [[770, 330, '雪山山脈'], [985, 430, '中央山脈'], [1262, 500, '海岸山脈'], [905, 60, '梨山斷層', { cls: 'y', a: 'end' }], [1118, 196, '縱谷斷層', { cls: 'y' }], [585, 520, '西部麓山帶']]; rs.arrows = []; rs.bodies.forEach(b => { b.label = null; });
-  document.getElementById('ranges').append(h('span', { class: 'no', text: 'A4' }), h('h2', { id: 'ranges-h', text: '三座山脈,三種來歷的岩石' }), h('div', { class: 'rg-top' }, h('p', { class: 'x-p', text: '碰撞把原本相隔很遠的岩石擠在一起。雪山山脈與中央山脈以梨山斷層為界,都屬於歐亞大陸;海岸山脈隔著花東縱谷,來自菲律賓海板塊。' }), wide(h('div', { class: 'x-sec' }, render(rs, { view: [480, 20, 940, 620], fs: 16, onPick: pick, title: '三座山脈的剖面' }), h('span', { class: 'dir', text: '西' }), h('span', { class: 'dir r', text: '東' })), '三座山脈剖面,可左右捲動')),
+  document.getElementById('ranges').append(h('span', { class: 'no', text: 'A4' }), h('h2', { id: 'ranges-h', text: '隔著一道山谷，岩石卻來自不同板塊' }), h('div', { class: 'rg-top' }, h('p', { class: 'x-p', text: '碰撞把原本相隔很遠的岩石擠到一起。雪山山脈與中央山脈都來自歐亞大陸，以梨山斷層為界。跨過花東縱谷，海岸山脈的岩石來自菲律賓海板塊。' }, h('span', { class: 'rg-n', text: '名稱說明：脊樑山脈是中央山脈西側、以板岩為主的部分；東側是更古老的大理岩、片岩與片麻岩。兩者合起來就是中央山脈。' })), wide(h('div', { class: 'x-sec' }, render(rs, { view: [480, 20, 940, 620], fs: 16, onPick: pick, title: '三座山脈的剖面' }), h('span', { class: 'dir', text: '西' }), h('span', { class: 'dir r', text: '東' })), '三座山脈剖面,可左右捲動')),
     h('div', { class: 'x-three x-ranges' }, R3.map(r => h('article', { class: 'x-card', style: `--c:${r.c}` }, h('h3', { text: r.t }), h('p', { class: 'x-big', text: r.o }), h('div', { class: 'x-rocks' }, r.r.map(([m, n, id]) => h('button', { type: 'button', onclick: () => pick(id), 'aria-label': `${n}:看${TS.F[id].name_zh}` }, sw(m), h('span', { text: n })))), h('dl', {}, [['特性', r.s], ['沉積或形成年代', r.a], ['原來的環境', r.w], ['變質程度', r.m], ['哪裡看', r.e]].flatMap(([a, b]) => [h('dt', { text: a }), h('dd', { text: b })]))))),
     h('p', { class: 'x-p', text: '點岩石圖樣,可跳到地層對比中的代表地層。' }));
 })();

@@ -3,11 +3,11 @@
   (() => {
     const sm = EVO.smooth, seq = (f, a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; });
     const ST = [
-      { t: '① 板塊往北鑽', h: '菲律賓海板塊鑽到歐亞板塊底下', p: '台灣東北外海,菲律賓海板塊往北推進,在琉球海溝彎下去,鑽到歐亞板塊底下。這和台灣南部相反:南部是歐亞板塊往東鑽。', sc: EVO_SCENES.il0 },
-      { t: '② 火山島弧', h: '深處的岩漿冒上來,排成一串火山', p: '板塊鑽到約一百公里深時,會放出水分,讓上方的地函熔化成岩漿。岩漿往上冒,沿著海溝平行排成一串火山,叫做火山島弧。', sc: EVO_SCENES.il1 },
-      { t: '③ 弧後張裂', h: '島弧後面的地殼被拉開,成為沖繩海槽', p: '島弧北側的大陸地殼被往兩邊拉,越拉越薄,沿正斷層往下掉,形成沖繩海槽。這叫弧後張裂。靠台灣這一段,約 200 萬年前起開始裂開。', sc: EVO_SCENES.il2 },
-      { t: '④ 蘭陽平原裂開', h: '裂口往西切進台灣,陷成宜蘭平原', p: '沖繩海槽的裂口往西延伸到陸地上,把雪山山脈和中央山脈之間拉開。中間往下沉,蘭陽溪帶來的砂石把它填平,就是宜蘭平原(蘭陽平原)。靠雪山山脈的北側陷得最深,沉積物約 1,500 公尺厚,今天平原南部仍在下沉。', sc: EVO_SCENES.il3 },
-      { t: '⑤ 龜山島', h: '岩漿從裂開的地方冒出來,長成龜山島', p: '宜蘭外海的地殼又薄又有裂縫,岩漿容易上來。龜山島就是這樣長出海面的年輕火山,約 7,000 年內至少噴發過四次,海底到現在還冒著熱泉。', sc: EVO_SCENES.il4 }];
+      { t: '① 板塊往北鑽', h: '到了台灣東北部，換另一個板塊往下鑽', p: '台灣東北外海，菲律賓海板塊往北推進，在琉球海溝彎下去，鑽到歐亞板塊底下，這叫隱沒。台灣南部剛好相反，是歐亞板塊向東隱沒。', sc: EVO_SCENES.il0 },
+      { t: '② 火山島弧', h: '板塊往下鑽，岩漿卻往上冒', p: '板塊鑽到約一百公里深時，會釋出水分，讓上方的地函熔出岩漿。岩漿往上冒，形成一串與海溝平行的火山，稱為火山島弧。', sc: EVO_SCENES.il1 },
+      { t: '③ 弧後張裂', h: '火山島弧後方，地殼開始裂開', p: '島弧北側的大陸地殼被往兩邊拉，愈拉愈薄，沿著正斷層下陷，形成沖繩海槽。這種作用叫弧後張裂。靠近台灣的這一段，約 200 萬年前開始裂開。', sc: EVO_SCENES.il2 },
+      { t: '④ 蘭陽平原裂開', h: '海底的裂口，怎麼一路延伸到宜蘭？', p: '沖繩海槽的裂口往西延伸到陸地，拉開雪山山脈與中央山脈。中間的地殼下沉，蘭陽溪帶來的砂石逐漸填平低地，形成宜蘭平原（蘭陽平原）。靠雪山山脈的北側陷得最深，沉積物厚約 1,500 公尺。今天，平原南部仍在下沉。', sc: EVO_SCENES.il3 },
+      { t: '⑤ 龜山島', h: '同一道裂口，海上卻長出龜山島', p: '宜蘭外海的地殼薄，又有裂縫，岩漿容易往上冒。龜山島就是這樣長出海面的年輕火山。過去約 7,000 年內至少噴發過四次，海底至今還冒著熱泉。', sc: EVO_SCENES.il4 }];
     const nmap = i => { // 前三步看整個東北外海;後兩步放大到宜蘭
       const near = i >= 3, k2 = near ? 262 : 150, L0 = near ? 121.05 : 121.1, A0 = near ? 25.55 : 25.75, MXx = l => (l - L0) * k2 * .905, MYy = a => (A0 - a) * k2, q2 = P => P.map(([a, b]) => [MXx(a), MYy(b)]), W2 = MXx(near ? 123.28 : 125), H2 = MYy(near ? 23.75 : 22.55);
       const U = nextId(), svg = el('svg', { viewBox: `0 0 ${W2} ${H2}`, class: 'x-map', role: 'img', 'aria-label': `台灣東北部平面圖:${ST[i].h}` }), Z = P => poly(q2(P)) + 'Z', at = (a, b) => [MXx(a), MYy(b)], fs = 19; arrowDefs(svg, U);
@@ -40,7 +40,7 @@
     const mapB = h('div'), secB = h('div'), hh = h('h3', { class: 'x-h' }), pp = h('p', { class: 'x-p', 'aria-live': 'polite' }), dirs = [h('span', { class: 'dir', text: '南' }), h('span', { class: 'dir r', text: '北' })];
     const tb = ST.map((s, i) => h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', text: s.t, onclick: () => show(i) }));
     const show = i => { const s = ST[i]; tb.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); mapB.replaceChildren(nmap(i)); secB.replaceChildren(h('div', { class: 'x-sec' }, render(s.sc(), { view: [0, 80, 1600, 660], fs: 32, onPick: pick, title: s.h + '的剖面' }), dirs)); hh.textContent = s.h; pp.textContent = s.p; };
-    document.getElementById('ilan').append(h('h2', { id: 'ilan-h', text: '宜蘭平原和龜山島怎麼來的' }), h('div', { class: 'x-tabs', role: 'group', 'aria-label': '選擇步驟' }, tb), h('p', { class: 'x-p x-lead', text: '一切從台灣東北外海開始:菲律賓海板塊往北鑽,帶來火山,也把上方的地殼拉開。五步是講解的順序;今天這幾件事都還在同時發生。' }),
+    document.getElementById('ilan').append(h('h2', { id: 'ilan-h', text: '一座平原和一座火山，怎麼會長在同一道裂口上？' }), h('div', { class: 'x-tabs', role: 'group', 'aria-label': '選擇步驟' }, tb), h('p', { class: 'x-p x-lead', text: '故事從台灣東北外海開始。菲律賓海板塊往北鑽，帶來火山，也拉開上方的地殼。以下五步是講解順序，今天這些作用仍同時進行。' }),
       h('div', { class: 'x-two x-il' }, h('figure', {}, mapB, h('figcaption', { text: '平面圖。黑色虛線是右邊剖面的位置,紅線的三角形指向上面那一塊板塊,橘色是正在拉開的地方。位置為示意。' })), h('div', { class: 'x-side' }, wide(secB, '南北向剖面,可左右捲動'), hh, pp)),
       h('p', { class: 'x-p x-mn', text: '多數研究把宜蘭平原看成沖繩海槽往西的延伸;也有近年的海域調查認為,兩者不一定直接相關。' }),
       src([['Teng 等 2000,隱沒方向翻轉', 'https://scholars.lib.ntu.edu.tw/server/api/core/bitstreams/69d5057f-7cce-4245-adc7-8366c7104358/content'], ['Kang 等 2015,宜蘭平原變形與基盤深度', 'https://idv.sinica.edu.tw/jclee/Kang_Ilan_JAES2015_reduced.pdf'], ['Tsai 等 2021,南沖繩海槽張裂', 'https://www.gep.ncu.edu.tw/storage/thesis/2021/2021%20Shu-Kun%20Hsu_Tec3.pdf'], ['Su 等 2022,宜蘭盆地沉降', 'https://meetingorganizer.copernicus.org/EGU22/EGU22-6740.html'], ['Chen 等 2001,龜山島定年', 'https://basin.earth.ncu.edu.tw/download/north_off_taiwan/ChenYG_etal_2001_Quarternary%20Science%20Reviews_A%20date%20for%20volcanic%20eruption%20inferred%20from%20a%20siltstone%20xenolith.pdf']]));

@@ -30,7 +30,7 @@
     const ht = EVO.el('svg', {viewBox: hs.getAttribute('viewBox'), 'aria-hidden': 'true'}); // 地名另放一層,不跟著圖的上緣淡出
     [[250, 455, '歐亞大陸'], [470, 236, '西部麓山帶'], [800, 92, '中央山脈'], [1215, 200, '海岸山脈的前身'], [1430, 560, '菲律賓海板塊']].forEach(([x, y, t]) => ht.append(EVO.el('text', {x, y, class: 'evo-t', 'text-anchor': 'middle', 'font-size': 24}, t)));
     const go = f => h('button', {type: 'button', class: 'btn primary', text: f, on: {click: jump('story')}});
-    $('main').prepend(h('div', {class: 'hero'}, h('div', {class: 'hero-h'}, h('div', {}, eb('', '2.7 億年前到今天'), h('h2', {text: '台灣地層成長史'})), h('div', {class: 'hero-s'}, h('p', {text: '台灣是怎麼從海裡長出來的?切開地殼,從一層一層的石頭看起。'}), h('div', {}, go('回到還沒有台灣的時候 →'), h('a', {href: '#geology', text: '地質學在學什麼', on: {click: jump('geology')}})))),
+    $('main').prepend(h('div', {class: 'hero'}, h('div', {class: 'hero-h'}, h('div', {}, eb('', '2.7 億年前到今天'), h('h2', {text: '台灣地層成長史'})), h('div', {class: 'hero-s'}, h('p', {text: '台灣是怎麼從海裡長出來的？今天的高山，曾經是河谷、海岸，甚至是深海。切開地殼，從一層層岩石看起。'}), h('div', {}, go('回到還沒有台灣的時候 →'), h('a', {href: '#geology', text: '地質學在學什麼', on: {click: jump('geology')}})))),
       h('figure', {class: 'hero-f'}, h('div', {class: 'cut'}, hs), h('div', {class: 'cut tx'}, ht), h('figcaption', {class: 'cap'}, h('b', {}, '圖版 ', h('i', {text: '6'})), '把台灣由西向東切開:擠壓讓地層彎成褶皺,再沿斷層一片一片往西疊', h('span', {class: 'r', text: '示意圖,非實際比例'}))), ruler(true)));
     // 六個問題:改成目錄條目
     $('#start .q-g').querySelectorAll('.q-b').forEach((b, i) => { const t = b.textContent; b.replaceChildren(h('b', {text: String(i + 1).padStart(2, '0')}), h('span', {text: t}), h('i', {text: '→', 'aria-hidden': 'true'})); });
@@ -48,8 +48,8 @@
     // 北部火山、台北盆地、南北隱沒的說明框:移到圖例下方,按鈕旁邊就能展開圖
     lg.after($('#story .st-boxes'));
     const upd = () => { const n = TS.state.chapter, c = TS.chapters.find(x => x.n === n); if (!c) return;
-      head.replaceChildren(h('div', {class: 'ch-hd'}, h('div', {class: 'no', text: n}), h('div', {}, eb('第 ' + n + ' 章', c.image_age_label), h('h3', {text: c.title}))), h('p', {class: 'tx'}, c.body, n === 2 || n === 3 ? h('button', {type: 'button', class: 'in-link', text: '想了解南海怎麼張開,看分步圖 ↓', on: {click: () => document.dispatchEvent(new CustomEvent('rift:open', {detail: {step: n - 2, chapter: n}}))}}) : ''));
-      cap.replaceChildren(h('b', {}, '圖版 ', h('i', {text: n})), c.image_age_label, h('span', {class: 'r', text: '示意圖,非實際比例,垂直方向放大過'})); src.hidden = n < 5; $('#story .rk').previousElementSibling.hidden = n < 2;
+      head.replaceChildren(h('div', {class: 'ch-hd'}, h('div', {class: 'no', text: n}), h('div', {}, eb('第 ' + n + ' 章', c.image_age_label), h('h3', {text: c.title}))), h('p', {class: 'tx'}, c.body.split('\n\n').map(t => h('span', {class: 'pg', text: t})), n === 2 || n === 3 ? h('button', {type: 'button', class: 'in-link', text: n === 2 ? '繼續看圖｜大陸怎麼裂開，長出南海？ ↓' : '繼續看圖｜南海張開時，台灣所在的位置怎麼了？ ↓', on: {click: () => document.dispatchEvent(new CustomEvent('rift:open', {detail: {step: n - 2, chapter: n}}))}}) : ''));
+      cap.replaceChildren(h('b', {}, '圖版 ', h('i', {text: n})), n === 5 && document.querySelector('#story .sub .btn')?.getAttribute('aria-pressed') === 'true' ? '約 600 萬年前' : c.image_age_label, h('span', {class: 'r', text: '示意圖,非實際比例,垂直方向放大過'})); src.hidden = n < 5; $('#story .rk').previousElementSibling.hidden = n < 2;
       rulers.forEach(r => r.querySelectorAll('button').forEach(b => +b.dataset.n === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
       document.querySelectorAll('#story .rk-n').forEach(e => { e.style.setProperty('--c', e.style.background || e.style.backgroundColor); }); };
     TS.on('chapter', upd); $('#story').addEventListener('click', () => setTimeout(upd)); upd();
