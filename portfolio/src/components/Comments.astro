@@ -1,0 +1,104 @@
+---
+const { slug } = Astro.props as { slug: string };
+const field = 'mt-1 block w-full rounded-xl border border-ink-soft bg-white px-4 py-3 text-lg';
+---
+
+<section id="comments" data-slug={slug} class="mt-24 bg-mist py-16" aria-labelledby="comments-title">
+  <div class="shell grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div>
+      <h2 id="comments-title" class="text-3xl font-extrabold">訪客回應</h2>
+      <p class="mt-2 text-ink-soft">不用登入，留下暱稱就能回應。留言會公開顯示。</p>
+      <form class="mt-6 space-y-5">
+        <label class="block font-bold">暱稱<input name="nickname" required maxlength="20" autocomplete="nickname" class={field} /></label>
+        <label class="block font-bold">留言內容<textarea name="content" required maxlength="500" rows="5" class={field}></textarea></label>
+        {/* 真人看不到的欄位，用來擋自動填表的機器人 */}
+        <div class="hidden" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off" /></div>
+        <button class="min-h-13 rounded-full bg-signal px-8 text-lg font-bold text-white hover:bg-signal-deep disabled:opacity-60">送出留言</button>
+        <p data-status role="status" class="min-h-7"></p>
+      </form>
+    </div>
+    <div>
+      <p data-summary class="font-bold">留言讀取中</p>
+      <ol data-list class="mt-4 divide-y divide-rule"></ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { addComment, fetchComments, type Comment } from '../lib/supabase';
+
+  const root = document.querySelector<HTMLElement>('#comments')!;
+  const slug = root.dataset.slug!;
+  const form = root.querySelector('form')!;
+  const button = form.querySelector('button')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+  const list = root.querySelector<HTMLElement>('[data-list]')!;
+  const time = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'long', timeStyle: 'short' });
+
+  // 訪客輸入一律用 textContent 寫入，不會被當成 HTML 執行。
+  function render(comment: Comment) {
+    const item = document.createElement('li');
+    item.className = 'py-5';
+    const head = document.createElement('p');
+    head.className = 'flex flex-wrap items-baseline gap-x-4';
+    const name = document.createElement('strong');
+    name.className = 'break-all text-lg';
+    name.textContent = comment.nickname;
+    const when = document.createElement('time');
+    when.className = 'text-sm text-ink-soft';
+    when.dateTime = comment.created_at;
+    when.textContent = time.format(new Date(comment.created_at));
+    head.append(name, when);
+    const body = document.createElement('p');
+    body.className = 'mt-1 whitespace-pre-line [overflow-wrap:anywhere]';
+    body.textContent = comment.content;
+    item.append(head, body);
+    return item;
+  }
+
+  let latest = 0;
+  async function refresh() {
+    const request = ++latest;
+    try {
+      const comments = await fetchComments(slug);
+      if (request !== latest) return; // 較舊的回應不覆蓋較新的結果
+      list.replaceChildren(...comments.map(render));
+      summary.textContent = comments.length ? `${comments.length} 則留言` : '還沒有留言，來當第一個回應的人。';
+    } catch (error) {
+      console.error('讀取留言失敗', error);
+      if (request === latest && !list.childElementCount) summary.textContent = '暫時讀不到留言，請稍後重新整理。';
+    }
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const nickname = String(data.get('nickname')).trim();
+    const content = String(data.get('content')).trim();
+    if (!nickname || !content) {
+      status.textContent = '暱稱和留言內容都要填寫。';
+      return;
+    }
+    if (data.get('website')) return;
+    button.disabled = true;
+    status.textContent = '送出中';
+    try {
+      await addComment(slug, nickname, content);
+      form.querySelector('textarea')!.value = '';
+      status.textContent = '留言已送出。';
+      await refresh();
+    } catch (error) {
+      console.error('送出留言失敗', error);
+      status.textContent = '留言沒有送出，內容還在，請稍後再試一次。';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  refresh();
+  // 切回這個分頁時更新，看得到離開期間的新留言。
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refresh();
+  });
+</script>

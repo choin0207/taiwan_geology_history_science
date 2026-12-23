@@ -1,0 +1,80 @@
+<section class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+  <div class="hero-text flex flex-col justify-center py-10 pr-5 lg:py-20 lg:pr-12">
+    <h1 class="text-[clamp(3.25rem,7.2vw,6.25rem)] leading-[1.08] font-black tracking-tight">科普<br />三不五時</h1>
+    <p class="mt-7 max-w-[25em] text-lg text-ink-soft">
+      把地球科學和其他有趣的科學，做成可以點、可以轉、可以慢慢看的互動網頁。沒有固定更新時間，做好一篇就放上來一篇。
+    </p>
+    <a href="#works" class="mt-8 inline-flex min-h-13 items-center self-start rounded-full bg-signal px-7 text-lg font-bold text-white hover:bg-signal-deep">看看有哪些作品</a>
+  </div>
+  <figure class="flex flex-col">
+    <button type="button" id="hero-map" aria-describedby="hero-note" class="relative block min-h-72 flex-1 cursor-crosshair overflow-hidden bg-mist sm:min-h-96 lg:min-h-[34rem] lg:rounded-l-[2.5rem]">
+      <span class="sr-only">在模擬干涉圖上新增一處地表抬升</span>
+      <canvas width="560" height="420" class="absolute inset-0 size-full"></canvas>
+    </button>
+    <figcaption id="hero-note" class="px-5 pt-3 text-sm text-ink-soft sm:px-8 lg:px-6">
+      點一下圖，讓那裡的地表隆起。這是模擬的衛星雷達干涉圖，每多一圈顏色，代表地表又朝衛星靠近約 2.8 公分。
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  /* 左緣對齊全站內容欄，右側圖面則延伸到視窗邊緣。 */
+  .hero-text {
+    padding-left: max(clamp(1.25rem, 4vw, 3rem), calc((100vw - 78rem) / 2 + 3rem));
+  }
+</style>
+
+<script>
+  import { drawFringes, type Source } from '../lib/fringe';
+
+  const button = document.querySelector<HTMLButtonElement>('#hero-map')!;
+  const canvas = button.querySelector('canvas')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const MAX_SOURCES = 7;
+  const sources: Source[] = [
+    { x: 0.62, y: 0.44, depth: 0.2, cycles: 6 },
+    { x: 0.2, y: 0.84, depth: 0.17, cycles: -3 },
+  ];
+  let frame = 0;
+
+  // 讓畫布比例跟著外框走，條紋才會是正圓；像素數固定在約 23 萬以控制運算量。
+  function fit() {
+    const { width, height } = button.getBoundingClientRect();
+    if (!width || !height) return;
+    const scale = Math.sqrt(230_000 / (width * height));
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    drawFringes(canvas, sources);
+  }
+
+  function uplift(x: number, y: number) {
+    if (sources.length >= MAX_SOURCES) sources.splice(2, 1);
+    const source: Source = { x, y, depth: 0.1, cycles: 0 };
+    sources.push(source);
+    const target = 4;
+    const duration = still.matches ? 0 : 1100;
+    const start = performance.now();
+    cancelAnimationFrame(frame);
+    // 上一處若還沒長完，直接補滿，畫面不會停在半途。
+    for (const other of sources.slice(2, -1)) other.cycles = target;
+    const step = (now: number) => {
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      source.cycles = target * (1 - (1 - t) ** 3);
+      drawFringes(canvas, sources);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  button.addEventListener('click', (event) => {
+    const box = button.getBoundingClientRect();
+    // 鍵盤觸發時沒有游標位置，改用隨機地點。
+    const byKeyboard = event.detail === 0;
+    uplift(
+      byKeyboard ? 0.1 + Math.random() * 0.8 : (event.clientX - box.left) / box.width,
+      byKeyboard ? 0.1 + Math.random() * 0.8 : (event.clientY - box.top) / box.height,
+    );
+  });
+
+  new ResizeObserver(fit).observe(button);
+</script>

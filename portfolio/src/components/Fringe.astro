@@ -1,0 +1,17 @@
+---
+interface Props {
+  seed: string;
+  class?: string;
+}
+const { seed, class: className } = Astro.props;
+---
+
+<canvas data-fringe={seed} width="320" height="200" aria-hidden="true" class:list={['block bg-mist', className]}></canvas>
+
+<script>
+  import { drawFringes, sourcesFrom } from '../lib/fringe';
+
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas[data-fringe]')) {
+    drawFringes(canvas, sourcesFrom(canvas.dataset.fringe!));
+  }
+</script>

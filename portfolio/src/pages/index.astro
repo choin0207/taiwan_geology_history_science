@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+import Hero from '../components/Hero.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Base from '../layouts/Base.astro';
+import { TAGS } from '../lib/tags';
+
+const works = (await getCollection('works')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const tags = TAGS.filter((tag) => works.some((work) => work.data.tags.includes(tag)));
+---
+
+<Base description="把地球科學和其他有趣的科學，做成可以動手玩的互動網頁。">
+  <Hero />
+  <section id="works" class="shell scroll-mt-6 py-20" aria-labelledby="works-title">
+    <h2 id="works-title" class="text-4xl font-extrabold">作品</h2>
+    <div id="filters" role="group" aria-label="依分類篩選作品" class="mt-6 flex flex-wrap gap-2">
+      {
+        ['', ...tags].map((tag) => (
+          <button type="button" data-filter={tag} aria-pressed={tag === '' ? 'true' : 'false'} class="min-h-11 rounded-full border border-rule px-5 font-medium hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white">
+            {tag || '全部'}
+          </button>
+        ))
+      }
+    </div>
+    <p id="count" aria-live="polite" class="mt-5 text-ink-soft">共 {works.length} 件作品</p>
+    <ul id="grid" class="mt-6 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      {works.map((work) => <WorkCard work={work} />)}
+    </ul>
+  </section>
+</Base>
+
+<style is:global>
+  .card[hidden] {
+    display: none;
+  }
+  .card .media {
+    aspect-ratio: 16 / 10;
+  }
+  /* 只有一件作品符合時改成橫向大卡，格線才不會空一大片。 */
+  @media (min-width: 40rem) {
+    #grid.single > .card {
+      grid-column: 1 / -1;
+    }
+    #grid.single article {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+    #grid.single h3 {
+      font-size: 2.25rem;
+    }
+  }
+</style>
+
+<script>
+  import { fetchViews } from '../lib/supabase';
+
+  const grid = document.querySelector<HTMLElement>('#grid')!;
+  const count = document.querySelector<HTMLElement>('#count')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-work]')].map((element) => ({
+    element,
+    tags: new Set<string>(JSON.parse(element.dataset.tags!)),
+  }));
+
+  function applyFilter(requested: string) {
+    // 網址帶了不存在的標籤時，回到全部作品。
+    const tag = buttons.some((button) => button.dataset.filter === requested) ? requested : '';
+    let shown = 0;
+    for (const card of cards) {
+      const match = !tag || card.tags.has(tag);
+      card.element.hidden = !match;
+      if (match) shown++;
+    }
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === tag));
+    grid.classList.toggle('single', shown === 1);
+    count.textContent = tag ? `「${tag}」共 ${shown} 件作品` : `共 ${shown} 件作品`;
+  }
+
+  const readTag = () => new URLSearchParams(location.search).get('tag') ?? '';
+
+  function selectTag(tag: string) {
+    const url = new URL(location.href);
+    if (tag) url.searchParams.set('tag', tag);
+    else url.searchParams.delete('tag');
+    history.pushState(null, '', url);
+    applyFilter(tag);
+  }
+
+  for (const button of buttons) button.addEventListener('click', () => selectTag(button.dataset.filter!));
+  // 卡片上的標籤在首頁直接篩選，不必重新載入。
+  grid.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href*="?tag="]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    selectTag(new URL(link.href).searchParams.get('tag')!);
+  });
+  addEventListener('popstate', () => applyFilter(readTag()));
+  applyFilter(readTag());
+  if (readTag()) document.querySelector('#works')!.scrollIntoView();
+
+  const viewLabels = document.querySelectorAll<HTMLElement>('[data-views]');
+  async function refreshViews() {
+    try {
+      const views = await fetchViews();
+      for (const label of viewLabels) {
+        label.textContent = `觀看 ${(views.get(label.dataset.views!) ?? 0).toLocaleString('zh-TW')} 次`;
+      }
+    } catch (error) {
+      console.error('讀取觀看次數失敗', error);
+      for (const label of viewLabels) label.textContent = '暫時讀不到觀看次數';
+    }
+  }
+  refreshViews();
+  // 從作品頁按「上一頁」回來時，瀏覽器可能直接還原舊畫面，需要重新讀取。
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) refreshViews();
+  });
+</script>

@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+import { assetPath, homePath } from '../lib/paths';
+
+interface Props {
+  title?: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const siteName = '科普三不五時';
+const fullTitle = title ? `${title}｜${siteName}` : siteName;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title ?? siteName} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={title ? 'article' : 'website'} />
+    <meta property="og:locale" content="zh_TW" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={assetPath('favicon.svg')} />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3">跳到主要內容</a>
+    <header class="shell flex h-16 items-center justify-between">
+      <a href={homePath} class="text-lg font-extrabold">{siteName}</a>
+      <a href={`${homePath}#works`} class="flex min-h-11 items-center font-medium text-ink-soft hover:text-ink">全部作品</a>
+    </header>
+    <main id="main" class="flex-1"><slot /></main>
+    <footer class="bg-ink text-white">
+      <p class="shell py-10">科普三不五時，想到就做一篇，歡迎三不五時回來看看。</p>
+    </footer>
+  </body>
+</html>

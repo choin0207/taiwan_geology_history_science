@@ -1,0 +1,22 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+import { TAGS } from './lib/tags';
+
+const works = defineCollection({
+  // 檔名就是網址代稱，也是 Supabase 裡的 slug，因此限制為小寫英數與連字號。
+  loader: glob({ pattern: '**/[a-z0-9]*.md', base: './src/content/works' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string().min(1),
+      url: z.url({ protocol: /^https?$/ }),
+      date: z.coerce.date(),
+      tags: z.array(z.enum(TAGS)).min(1).max(4),
+      summary: z.string().min(10).max(80),
+      // auto：建置時檢查對方是否允許嵌入；always / never：手動指定。
+      embed: z.enum(['auto', 'always', 'never']).default('auto'),
+      cover: image().optional(),
+    }),
+});
+
+export const collections = { works };
