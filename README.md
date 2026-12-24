@@ -43,7 +43,7 @@ NODE_TOOLS=/path/to/node_modules/ node tests/rt.mjs    # 六條導覽
 
 `node tests/view.mjs 寬 高`：逐一點過每個連結，檢查主圖有沒有完整留在畫面內。
 
-其他腳本：`basin` 台北盆地、`il` 宜蘭、`link` 南海連結、`loc` 位置卡、`tb` 盆地單位點選、`fin` 總檢查。截圖輸出到 `tests/out/`。
+其他腳本：`basin` 台北盆地、`il` 宜蘭、`link` 南海連結、`loc` 位置卡、`tb` 盆地單位點選、`strat` 地層學入門子頁面（原始碼 `src/strat.js`）、`match` 連結文字與圖是否相符、`ext` 站外連結、`fin` 總檢查。截圖輸出到 `tests/out/`。
 
 ## 版本
 

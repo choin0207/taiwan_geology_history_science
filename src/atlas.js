@@ -2,19 +2,19 @@
   (() => {
     const h = (t, a = {}, ...k) => { const e = document.createElement(t); for (const i in a) { const v = a[i]; if (v == null) continue; if (i === 'text') e.textContent = v; else if (i === 'on') for (const n in v) e.addEventListener(n, v[n]); else e.setAttribute(i, v); } k.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
     const N = ['start', 'story', 'geology', 'rift', 'ilan', 'polar', 'ranges', 'coal', 'compare', 'stack3d', 'theories', 'about'];
-    const T = {start: '從問題找', story: '七章故事', geology: '地質學在學什麼', rift: '南海張開', ilan: '宜蘭與龜山島', polar: '南北隱沒', ranges: '三座山脈', coal: '三大煤層', compare: '地層對比', stack3d: '立體堆積', theories: '還在爭論的事', about: '關於'};
+    const T = {start: '從問題找', story: '七章故事', geology: '地質學在學什麼', rift: '南海張開', ilan: '宜蘭與龜山島', polar: '南北隱沒', ranges: '三座山脈', coal: '三大煤層', compare: '地層對比', stack3d: '立體堆積', strat: '地層學入門', theories: '還在爭論的事', about: '關於'};
     const no = id => String(N.indexOf(id) + 1).padStart(2, '0'), $ = s => document.querySelector(s), eb = (b, t, k) => h('p', {class: 'eyebrow' + (k ? ' k' : '')}, b && h('b', {text: b}), t);
     // 所有連結共用的落點:目標對齊固定列下緣,不留空白,主圖才放得進同一個畫面
     TS.at = (el, gap = 14) => { if (!el) return; const nav = $('#top').offsetHeight, cn = $('#story .ch-nav'), stuck = $('#story').contains(el) && getComputedStyle(cn).position === 'sticky' ? cn.offsetHeight : 0;
       scrollTo({top: Math.max(0, scrollY + el.getBoundingClientRect().top - nav - stuck - gap), behavior: TS.behavior()}); };
     TS.plate = () => TS.at($('#story .plate'));
-    const jump = id => e => { e.preventDefault(); closeAll(); if (id === 'story') TS.plate(); else TS.at($('#' + id + '>.eyebrow')); };
-    const link = (id, num) => h('a', {href: '#' + id, 'data-to': id, on: {click: jump(id)}}, num && h('b', {text: no(id)}), T[id]);
+    const jump = id => e => { e.preventDefault(); closeAll(); if (id === 'strat') TS.strat(); else if (id === 'story') TS.plate(); else TS.at($('#' + id + '>.eyebrow')); };
+    const link = (id, num) => h('a', {href: '#' + id, 'data-to': id, on: {click: jump(id)}}, num && h('b', {text: N.includes(id) ? no(id) : '＋'}), T[id]);
     // 頂列:三個直接連結加三組選單;窄螢幕改成目錄面板
     const grp = (t, L) => h('details', {}, h('summary', {text: t}), h('div', {class: 'menu'}, L.map(i => link(i))));
     const mot = h('button', {type: 'button', on: {click: () => { $('#top .top-r>.btn').click(); setMot(); }}}), setMot = () => { mot.textContent = document.documentElement.classList.contains('reduced') || document.body.classList.contains('reduced') ? '動態 關' : '動態 開'; };
-    const nv = h('nav', {class: 'nv', 'aria-label': '區塊導覽'}, link('start'), link('story'), link('geology'), grp('專題', ['rift', 'ilan', 'polar', 'ranges', 'coal']), grp('地層', ['compare', 'stack3d']), grp('更多', ['theories', 'about']), mot);
-    const toc = h('div', {class: 'toc', hidden: ''}, eb('', '開始'), ['start', 'story', 'geology'].map(i => link(i, 1)), eb('', '專題'), ['rift', 'ilan', 'polar', 'ranges', 'coal'].map(i => link(i, 1)), eb('', '地層與其他'), ['compare', 'stack3d', 'theories', 'about'].map(i => link(i, 1)));
+    const nv = h('nav', {class: 'nv', 'aria-label': '區塊導覽'}, link('start'), link('story'), link('geology'), grp('專題', ['rift', 'ilan', 'polar', 'ranges', 'coal']), grp('地層', ['compare', 'stack3d', 'strat']), grp('更多', ['theories', 'about']), mot);
+    const toc = h('div', {class: 'toc', hidden: ''}, eb('', '開始'), ['start', 'story', 'geology'].map(i => link(i, 1)), eb('', '專題'), ['rift', 'ilan', 'polar', 'ranges', 'coal'].map(i => link(i, 1)), eb('', '地層與其他'), ['compare', 'stack3d', 'strat', 'theories', 'about'].map(i => link(i, 1)));
     const tb = h('button', {type: 'button', class: 'toc-b', 'aria-expanded': 'false', on: {click: () => { toc.hidden = !toc.hidden; tb.setAttribute('aria-expanded', String(!toc.hidden)); }}}, '目錄 ☰');
     const closeAll = () => { toc.hidden = true; tb.setAttribute('aria-expanded', 'false'); nv.querySelectorAll('details').forEach(d => { d.open = false; }); };
     document.addEventListener('click', e => { nv.querySelectorAll('details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });

@@ -156,6 +156,7 @@ for a,b,n in [
  ("'有調查資料' : '推定'","'依調查資料' : '估計'",1),
  ("廣義的南港層包含下面的北寮層;這裡把兩者分開畫。","南港層有時也把下面的北寮層算進去;這裡分開畫。",1),
  ]: sub(a,b,n)
+sub("{ class: 'intro', text: '每根柱子代表一個地區，愈往下愈老。沿著同一條水平線看，就是同一個時間。' }","{ class: 'intro' }, '每根柱子代表一個地區，愈往下愈老。沿著同一條水平線看，就是同一個時間。', h('button', { type: 'button', class: 'in-link', text: '怎麼讀這張表? →', onclick: () => TS.strat('strat-use') })")
 sub("['推', '定'].map","['估', '計'].map")
 t=re.sub(r"(?<=')推定(?=')",'估計',t); t=t.replace("' 推定'","' 估計'").replace("',推定'","',估計'").replace("'(推定)'","'(估計)'")
 # 地層說明:故事放最前面,細節收進「想知道更多」
@@ -163,7 +164,7 @@ a=t.index("      box('年代依據與爭議',"); b=t.index("\n",a)+1; ln=t[a:b];
 a=t.index("      box('故事', p(f.story)),\n"); story_=t[a:t.index("\n",a)+1]; t=t.replace(story_,'',1)
 sub("      box('在台灣的哪裡', p(COL[f.region].name)","      box('它的故事', p(f.story)),\n      box('在台灣的哪裡', p(COL[f.region].name)")
 sub("box('岩性', p(f.lithology_zh)), box('厚度', p(thick)), box('泥沙從哪來'","box('是什麼岩石', p(f.lithology_zh)), box('泥沙從哪來'")
-sub("      box('出處', h('ul', { class: 'refs' }","      h('details', { class: 'more' }, h('summary', { text: '想知道更多:年代怎麼來的、厚度、參考文獻' }), box('年代怎麼來的', p(f.age_note || '沒有特別的爭議')), box('厚度', p(thick)), box('參考文獻', h('ul', { class: 'refs' }")
+sub("      box('出處', h('ul', { class: 'refs' }","      h('details', { class: 'more' }, h('summary', { text: '想知道更多:年代怎麼來的、厚度、參考文獻' }), box('年代怎麼來的', p(f.age_note || '沒有特別的爭議'), h('button', { type: 'button', class: 'in-link', text: '地層的年代怎麼定? →', onclick: () => TS.strat('strat-date') })), box('厚度', p(thick)), box('參考文獻', h('ul', { class: 'refs' }")
 a=t.index("box('參考文獻'"); b=t.index("})))].filter(Boolean));",a); t=t[:b]+"}))))].filter(Boolean));"+t[b+len("})))].filter(Boolean));"):]
 sub("box('沉積環境',","box('當時是什麼環境',")
 # 立體堆積圖的說明:同樣把細節收起來
@@ -177,7 +178,7 @@ t=t[:a]+"""    h('div', {class: 'ab'}, [
       ['參考資料', '內容整理自學術論文、學位論文與政府機關資料,每個地層與事件都列出參考文獻。寫著「只參考公開摘要」的,表示沒有讀到全文。'],
       ['地圖來源', '地層位置圖改繪自經濟部地質調查及礦業管理中心的五十萬分之一臺灣地質圖(2000)與五萬分之一地質圖(地質雲開放資料,2026 年 12 月取得),依政府資料開放授權條款第 1 版使用。圖上的範圍已經簡化;有些地層在原圖上沒有單獨標出,這時用最接近的單位代表。需要精確界線時,請查原圖。']
     ].map(([a, b]) => h('div', {}, h('h3', {text: a}), h('p', {text: b})))));
-"""+R('guide.js')+t[b:]
+"""+R('guide.js')+R('strat.js')+t[b:]
 # 官方地質圖轉成的分布範圍(geo_build.py 產生)
 t=t.replace('<script type="application/json" id="data-north3d">','<script type="application/json" id="data-geo">'+R('geo.json')+'</script>\n<script type="application/json" id="data-north3d">',1)
 import os
