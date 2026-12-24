@@ -2,6 +2,16 @@
 
 每次更新公開網頁都記在這裡，最新的在最上面。時間為台灣時間。網頁最下方的「最後更新」日期可以對照。
 
+## 2026-12-24 科博館與墾丁的文獻連結
+
+12 個從建置環境連不到的網址，由使用者逐一點開確認，其中 2 個需要更換。
+
+| 位置 | 原本 | 改成 |
+|---|---|---|
+| 莊文星（2012）科博館館訊 301 期：大寮層、南港層、南莊層、桂竹林層 | 舊網頁 NO000003692.html | https://libknowledge.nmns.edu.tw/nmns/upload/lib/000003692/209000c/301-5.pdf |
+| 墾丁層 | 墾丁國家公園網頁（打不開） | 臺灣地景保育網「屏東墾丁青蛙石」 https://landscape.forest.gov.tw/Front/land_search/Landscape.aspx?id=kVsq7hIIvoI%3D&Sn=28 |
+| 恆春石灰岩 | 墾丁國家公園網頁（打不開） | 臺灣地景保育網「屏東車城龜山」 https://landscape.forest.gov.tw/Front/land_search/Landscape.aspx?id=kVsq7hIIvoI%3D&Sn=24 |
+
 ## 2026-12-24 站外文獻連結檢查
 
 站外連結共 156 個。以下 4 個網址已經失效，另有 2 篇學位論文互相連錯，都已改正。

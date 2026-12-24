@@ -35,6 +35,12 @@ def rf(d):
 _rf=rf
 def rf(d):
     _rf(d)
+    # 使用者 2026-12-24 確認:科博館館訊改用 PDF;墾丁國家公園網頁打不開,換成地景保育網的登錄資料
+    d['nmns301']['url_or_doi']='https://libknowledge.nmns.edu.tw/nmns/upload/lib/000003692/209000c/301-5.pdf'
+    d.pop('ktnp')
+    LS='https://landscape.forest.gov.tw/Front/land_search/Landscape.aspx?id=kVsq7hIIvoI%3D&Sn='
+    d['landscape_qingwa']=dict(citation='農業部林業及自然保育署 臺灣地景保育網：屏東墾丁青蛙石（齊士崢、呂政豪、張珊珊 2012 年調查；墾丁層的外來岩塊）。',url_or_doi=LS+'28',verified=True)
+    d['landscape_guishan']=dict(citation='農業部林業及自然保育署 臺灣地景保育網：屏東車城龜山（齊士崢、呂政豪、張珊珊 2012 年調查；恆春石灰岩）。',url_or_doi=LS+'24',verified=True)
     # 兩篇學位論文原本互相連錯,依摘要頁的題名與年份改正
     d['thesis_tailuko2015']=dict(citation='Huang, Y.-C. (2015). Detrital zircon U-Pb geochronology constraint on the formation age of the Tananao Schist and tectonic implication, Taiwan. 國立臺灣大學學位論文(片麻岩 90-86 Ma);僅讀摘要。',url_or_doi='https://scholars.lib.ntu.edu.tw/entities/publication/699fa488-9d32-4f92-85c2-86fb869176b4',verified=False)
     d['thesis_tailuko2016']=dict(citation='Hung, C.-C. (2016). Geochemical and zircon U-Pb dating analysis of metamagmatic rocks constraint on the age and tectonic implication of Tananao Schist, Taiwan. 國立臺灣大學學位論文(變質基性岩);僅讀摘要。',url_or_doi='https://scholars.lib.ntu.edu.tw/entities/publication/761b35b9-c31c-409c-9a17-d95f1df9a44f',verified=False)
@@ -47,6 +53,11 @@ def rf(d):
     d['lee1997lishan']=dict(citation='Lee, J.-C., Angelier, J., Chu, H.-T. (1997). Polyphase history and kinematics of a complex major fault zone in the northern Taiwan mountain belt: the Lishan Fault. Tectonophysics, 274, 97-115.',url_or_doi='https://doi.org/10.1016/S0040-1951(96)00300-9',verified=True)
     d['gsmma_wujie']=dict(citation='經濟部(2016)地質遺跡地質敏感區劃定計畫書 H0014 南投縣武界褶皺構造與曲流峽谷',url_or_doi='https://www.gsmma.gov.tw/uploads/1695373052512lE7HuYHB.pdf',verified=True)
 data('refs',rf)
+def fk(d): # 墾丁國家公園網頁失效後,各地層改引對應的地景登錄資料
+    N={'kending':'landscape_qingwa','hengchun_limestone':'landscape_guishan'}
+    for f in d:
+        if 'ktnp' in f['sources']: f['sources']=[N[f['id']] if k=='ktnp' else k for k in f['sources']]
+data('formations',fk)
 def ev(d):
     for e in d:
         if e['id']=='taipei-basin': e['summary']='北部先受擠壓,岩層沿金山、崁腳、台北等低角度逆斷層往西推疊,形成麓山帶。約一百萬到八十萬年前轉為拉張,淺部產生高角度的山腳正斷層,往下接到舊的金山斷層面(盆地西緣一段文獻多稱新莊斷層)。東側岩體沿著它滑落,約四十萬年前形成台北盆地;西側沒有陷落,就是林口台地。盆地西北邊的岩盤已陷到約七百公尺深。'; e['sources']=['chen2014shan','chu1998']+e['sources']
