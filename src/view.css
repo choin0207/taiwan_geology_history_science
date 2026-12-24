@@ -71,3 +71,4 @@ body{--rb:0px;--vh:calc(100vh - var(--nav-h) - var(--rb))}body.has-rt{--rb:var(-
 @media(max-width:767px){#strat h2{font-size:28px}#strat h3{font-size:24px}.sg-g,.sg-dl>div,.sg-x li{grid-template-columns:minmax(0,1fr)}.sg-dl>div{gap:0}.sg-x .linkbtn{grid-row:auto}.sg-w{overflow-x:auto}.sg-w .sg-f{min-width:620px}.sg-s{padding-top:32px;margin-top:34px}}
 .sg-x .linkbtn{padding:0;border:0;background:none;color:var(--teal);font:600 18px/1.4 var(--serif);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .sg-two+.sg-p{margin-top:20px}.sub-on .nv [aria-current]{border-bottom-color:transparent;font-weight:500;color:var(--ink2)}
+#compare .in-link,#geology .in-link{border:0;background:none;padding:0;color:var(--teal);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}

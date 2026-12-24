@@ -40,6 +40,9 @@ def rf(d):
     d.pop('ktnp')
     LS='https://landscape.forest.gov.tw/Front/land_search/Landscape.aspx?id=kVsq7hIIvoI%3D&Sn='
     d['landscape_qingwa']=dict(citation='農業部林業及自然保育署 臺灣地景保育網：屏東墾丁青蛙石（齊士崢、呂政豪、張珊珊 2012 年調查；墾丁層的外來岩塊）。',url_or_doi=LS+'28',verified=True)
+    d['hsu2019reef']=dict(citation='許民陽 (2019) 恆春半島隆起珊瑚礁的前世今生。科學月刊,58 卷 4 期。',url_or_doi='https://www.ntsec.edu.tw/liveSupply/detail.aspx?a=6829&cat=6841&p=1&lid=15613&print=1',verified=True)
+    d['nmns114hc']=dict(citation='國立自然科學博物館特展網頁:恆春石灰岩(更新世中期至晚期;分為蟳廣嘴、萬里桐與關山三種石灰岩)。',url_or_doi='https://web3.nmns.edu.tw/Exhibits/114/giant-unearthed/unit.html',verified=True)
+    d['egu2024maobitou']=dict(citation='Wong, Q. C., Shyu, J. B. H., Wang, S.-W., Shea, K.-S. (2024). Stratigraphy and sedimentology of the Pleistocene Maobitou Limestone in the Western Hengchun Tableland, southern Taiwan. EGU General Assembly 2024, EGU24-14075;研討會摘要。',url_or_doi='https://meetingorganizer.copernicus.org/EGU24/EGU24-14075.html',verified=True)
     d['landscape_guishan']=dict(citation='農業部林業及自然保育署 臺灣地景保育網：屏東車城龜山（齊士崢、呂政豪、張珊珊 2012 年調查；恆春石灰岩）。',url_or_doi=LS+'24',verified=True)
     # 兩篇學位論文原本互相連錯,依摘要頁的題名與年份改正
     d['thesis_tailuko2015']=dict(citation='Huang, Y.-C. (2015). Detrital zircon U-Pb geochronology constraint on the formation age of the Tananao Schist and tectonic implication, Taiwan. 國立臺灣大學學位論文(片麻岩 90-86 Ma);僅讀摘要。',url_or_doi='https://scholars.lib.ntu.edu.tw/entities/publication/699fa488-9d32-4f92-85c2-86fb869176b4',verified=False)
@@ -53,6 +56,10 @@ def rf(d):
     d['lee1997lishan']=dict(citation='Lee, J.-C., Angelier, J., Chu, H.-T. (1997). Polyphase history and kinematics of a complex major fault zone in the northern Taiwan mountain belt: the Lishan Fault. Tectonophysics, 274, 97-115.',url_or_doi='https://doi.org/10.1016/S0040-1951(96)00300-9',verified=True)
     d['gsmma_wujie']=dict(citation='經濟部(2016)地質遺跡地質敏感區劃定計畫書 H0014 南投縣武界褶皺構造與曲流峽谷',url_or_doi='https://www.gsmma.gov.tw/uploads/1695373052512lE7HuYHB.pdf',verified=True)
 data('refs',rf)
+def hc(d): # 使用者 2026-12-24 確認:恆春石灰岩以中、晚更新世為主,全新世隆起珊瑚礁不併入
+    f=next(x for x in d if x['id']=='hengchun_limestone')
+    f['age_base']=.52; f['age_confidence']='medium'; f['sources']=['hsu2019reef','nmns114hc','egu2024maobitou']+f['sources']
+data('formations',hc)
 def fk(d): # 墾丁國家公園網頁失效後,各地層改引對應的地景登錄資料
     N={'kending':'landscape_qingwa','hengchun_limestone':'landscape_guishan'}
     for f in d:
@@ -195,7 +202,7 @@ for a,b in zip(',;?!:','，；？！：'):
     t=re.sub(r'(?<=['+CJ+r'])'+re.escape(a)+r'(?=[\u3400-\u9fff「『（(])',b,t)
 t=re.sub(r"(?<=[\u3400-\u9fff])\?(?=['\"<])",'？',t)
 t=re.sub(r"(?<=[\u3400-\u9fff）」]):(?=['`$<])",'：',t); t=t.replace('章:/','章[:：]/')
-t=t.replace('脊梁','脊樑') # 使用者指定用「樑」
+t=t.replace('脊梁','脊樑').replace('角度不整合','交角不整合') # 使用者指定用「樑」
 t=t.replace('花岡','花崗') # 使用者指定用「崗」
 open(S+'site/index.html','w',encoding='utf8').write(t); print('site/index.html',len(t.encode()),'bytes')
 # 測試頁多開放 TS、LOC 兩個物件給測試腳本使用,不要上線

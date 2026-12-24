@@ -96,10 +96,10 @@
       if (k === 'par') { lay(88, 4, B); cap('M-10 88H310'); g.lastChild.setAttribute('stroke-dasharray', '13 8'); }
       if (k === 'non') { g.append(s('rect', {y: 60, width: 300, height: 120, fill: '#D9A39A'}), s('rect', {y: 60, width: 300, height: 120, fill: `url(#${U}x)`})); cap(wav); }
       g.append(s('rect', {x: .75, y: .75, width: 298.500, height: 168.500, fill: 'none', stroke: INK, 'stroke-width': 1.5})); return g; };
-    const GAP = [['ang', '交角不整合', 'angular unconformity', '下面的岩層先被推斜、削平，上面才蓋上水平的新地層。少掉的時間裡發生過造山。', '台北盆地：傾斜的第三紀砂岩與泥岩，上面直接蓋著四十萬年內的沉積物。'],
-      ['dis', '平行不整合（假整合）', 'disconformity', '上下岩層互相平行，中間卻有高低起伏的侵蝕面。', '台灣西南部的崁下寮層與二重溪層之間，約 99 萬到 78 萬年前有幾個這樣的面。'],
-      ['par', '似整合', 'paraconformity', '上下平行，也看不出侵蝕面，要靠化石或定年才知道少了一段時間。', null],
-      ['non', '非整合', 'nonconformity', '沉積岩直接蓋在花崗岩或變質岩上。深處的岩石得先抬到地表，才可能被蓋住。', null]];
+    const GAP = [['ang', '交角不整合', 'angular unconformity', '下面的岩層先被推斜或褶皺，抬升後受侵蝕；等到地面沉降，上面才蓋上新地層。上下兩組岩層斜交成一個角度。', '台北盆地：傾斜的第三紀砂岩與泥岩，上面直接蓋著四十萬年內的沉積物。'],
+      ['dis', '假整合', 'disconformity', '上下岩層大致平行，中間看得到高低起伏的侵蝕面。', '台灣西南部的崁下寮層與二重溪層之間，約 99 萬到 78 萬年前有幾個這樣的面。'],
+      ['par', '平行不整合（準整合）', 'paraconformity', '上下岩層平行，也幾乎看不出侵蝕面，要靠化石或地層對比才知道少了一段時間。', null],
+      ['non', '非整合', 'nonconformity', '沉積岩直接蓋在花崗岩或變質岩上。深處的岩石得先抬升、露出地表受侵蝕，才可能被蓋住。如果是岩漿後來才擠進沉積岩，那叫侵入接觸，不是非整合。', null]];
 
     /* 內容 */
     const SEC = [['strat', '開頭'], ['strat-rock', '岩石地層'], ['strat-time', '年代地層'], ['strat-order', '先後順序'], ['strat-date', '定年'], ['strat-gap', '少掉的時間'], ['strat-use', '讀懂對比表']];
@@ -107,7 +107,7 @@
     const tb = (head, rows, cls) => h('div', {class: 'x-scroll', tabindex: '0', role: 'group', 'aria-label': '表格，可左右捲動'}, h('table', {class: 'x-tb ' + (cls || '')}, h('thead', {}, h('tr', {}, head.map(t => h('th', {scope: 'col', text: t})))), h('tbody', {}, rows.map(r => h('tr', {}, r.map((t, i) => h(i ? 'td' : 'th', i ? {} : {scope: 'row'}, t)))))));
     const dl = L => h('dl', {class: 'sg-dl'}, L.map(([a, b]) => h('div', {}, h('dt', {text: a}), h('dd', {}, b))));
     const REF = [['國際地層委員會，岩石地層單位', 'https://stratigraphy.org/guide/litho'], ['國際地層委員會，年代地層單位', 'https://stratigraphy.org/guide/chron'], ['國際地層委員會，生物地層單位', 'https://stratigraphy.org/guide/bio'], ['國際地層委員會，全球界線層型（金釘子）', 'https://stratigraphy.org/gssps/'], ['中央大學沉積盆地研究室，岩石地層講義', 'https://basin.earth.ncu.edu.tw/download/courses/sequence_strat/2_lithostrat2026.pdf'],
-      ['Dickinson & Gehrels 2009，碎屑鋯石與最大沉積年代', 'https://experts.arizona.edu/en/publications/use-of-u-pb-ages-of-detrital-zircons-to-infer-maximum-depositiona/'], ['Vaucher 等 2021，卓蘭層的古地磁與化石年代', 'https://doi.org/10.1038/s41598-021-96372-x'], ['Teng 等 2001，台北盆地', 'https://homepage.ntu.edu.tw/~tengls/document/Teng-LS_2001.pdf'], ['Chen 等 2001，台灣西南部前陸盆地', 'https://basin.earth.ncu.edu.tw/download/lab%20reading/Taiwan%20geology/ChenWS_etal_2001_GSAB_Taiwan_foreland.pdf'], ['周稟珊等 2019，眉溪砂岩', 'https://twgeoref.gsmma.gov.tw/GipOpenWeb/imgAction?f=/2019/201914250/f1611049861891.pdf'], ['教育部，十二年國教自然科學領域課程綱要', 'https://www.naer.edu.tw/upload/1/16/doc/820/十二年國民基本教育課程綱要國民中小學暨普通型高級中等校-自然科學領域.pdf']];
+      ['台大科學教育發展中心，不整合', 'https://case.ntu.edu.tw/highscope/%E4%B8%8D%E6%95%B4%E5%90%88%EF%BC%88unconformity%EF%BC%89/index.html'], ['Dickinson & Gehrels 2009，碎屑鋯石與最大沉積年代', 'https://experts.arizona.edu/en/publications/use-of-u-pb-ages-of-detrital-zircons-to-infer-maximum-depositiona/'], ['Vaucher 等 2021，卓蘭層的古地磁與化石年代', 'https://doi.org/10.1038/s41598-021-96372-x'], ['Teng 等 2001，台北盆地', 'https://homepage.ntu.edu.tw/~tengls/document/Teng-LS_2001.pdf'], ['Chen 等 2001，台灣西南部前陸盆地', 'https://basin.earth.ncu.edu.tw/download/lab%20reading/Taiwan%20geology/ChenWS_etal_2001_GSAB_Taiwan_foreland.pdf'], ['周稟珊等 2019，眉溪砂岩', 'https://twgeoref.gsmma.gov.tw/GipOpenWeb/imgAction?f=/2019/201914250/f1611049861891.pdf'], ['教育部，十二年國教自然科學領域課程綱要', 'https://www.naer.edu.tw/upload/1/16/doc/820/十二年國民基本教育課程綱要國民中小學暨普通型高級中等校-自然科學領域.pdf']];
     root.append(
       h('button', {type: 'button', class: 'sg-back', text: '← 回到台灣地層成長史', on: {click: () => close(true)}}),
       h('p', {class: 'eyebrow', text: '地層學入門'}), h('h2', {id: 'strat-h', tabindex: '-1', text: '同一層岩石，年紀為什麼可以不一樣？'}),
@@ -145,7 +145,7 @@
         h('div', {class: 'sg-go'}, out('看眉溪砂岩', layer('meixi')), out('看卓蘭層', layer('zhuolan')))),
 
       sec('strat-gap', '少掉的時間', '兩層岩石緊緊貼著，中間可能少了幾百萬年',
-        P('沉積會停，堆好的岩層也會被侵蝕掉。這種缺了一段時間的接觸面叫不整合。紅線就是少掉的時間。中文譯名各書略有不同，所以附上英文。'),
+        P('沉積會停，堆好的岩層也會被侵蝕掉。這種缺了一段時間的接觸面叫不整合。紅線就是少掉的時間。台灣的教材常把「假整合」和「平行不整合」當成同一件事，也有資料把兩個名稱對調。這裡把看得到侵蝕面的叫假整合，看不出來的叫平行不整合，並附上英文。'),
         h('div', {class: 'sg-g'}, GAP.map(([k, n, en, t, e]) => h('div', {}, gap(k), h('h4', {}, n, h('i', {text: en})), h('p', {text: t}), e && h('p', {class: 'sg-e'}, h('b', {text: '台灣的例子：'}), e)))),
         h('div', {class: 'sg-go'}, out('看台北盆地的基盤', ROUTE.basin('tertiary')))),
 
