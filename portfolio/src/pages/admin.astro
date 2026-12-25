@@ -74,7 +74,7 @@ const hint = 'mt-1 block text-sm font-normal text-ink-soft';
 
       <section class="mt-12" aria-labelledby="works-title">
         <h2 id="works-title" class="text-2xl font-extrabold">作品</h2>
-        <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           <input id="search" type="search" placeholder="搜尋標題、摘要或分類" aria-label="搜尋作品" class="min-h-12 rounded-xl border border-ink-soft px-4 text-base" />
           <select id="status" aria-label="上架狀態" class="min-h-12 rounded-xl border border-ink-soft bg-white px-4 text-base">
             <option value="">全部狀態</option>
@@ -127,7 +127,7 @@ const hint = 'mt-1 block text-sm font-normal text-ink-soft';
       </li>
     </template>
 
-    <dialog id="editor" aria-labelledby="editor-title" class="m-auto h-dvh max-h-none w-full max-w-none overflow-y-auto bg-white text-ink sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:rounded-2xl">
+    <dialog id="editor" aria-labelledby="editor-title" class="m-auto h-dvh max-h-none w-full max-w-none scroll-pb-32 overflow-y-auto bg-white text-ink sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:rounded-2xl">
       <form novalidate class="space-y-6 p-5 sm:p-8">
         <h2 id="editor-title" class="text-2xl font-extrabold"></h2>
         <label class="block font-bold">標題<input name="title" class={field} /></label>
@@ -135,7 +135,7 @@ const hint = 'mt-1 block text-sm font-normal text-ink-soft';
         <label data-new-only class="block font-bold">網址代稱<input name="slug" maxlength={SLUG_MAX} autocapitalize="none" autocorrect="off" spellcheck="false" class={field} /><span class={hint}>作品頁網址的最後一段，用小寫英文、數字和連字號。上架後不能修改。</span></label>
         <label class="block font-bold">日期<input name="date" type="date" class={field} /></label>
         <fieldset>
-          <legend class="font-bold">分類（1 至 {TAGS_MAX} 個）</legend>
+          <legend class="font-bold">分類（1 至 {TAGS_MAX} 個，最貼切的先選）</legend>
           <div class="mt-2 flex flex-wrap gap-2">
             {
               TAGS.map((tag) => (
@@ -155,7 +155,7 @@ const hint = 'mt-1 block text-sm font-normal text-ink-soft';
           <img data-preview alt="封面預覽" hidden class="mt-3 max-h-60 rounded-xl border border-rule" />
         </div>
         <label class="block font-bold">封面圖說<input name="coverCaption" class={field} /><span class={hint}>可留空。只有沒有外部網址的文章會顯示。</span></label>
-        <div class="sticky bottom-0 -mx-5 border-t border-rule bg-white px-5 py-4 sm:-mx-8 sm:-mb-8 sm:px-8">
+        <div class="sticky bottom-0 -mx-5 -mb-5 border-t border-rule bg-white px-5 py-4 sm:-mx-8 sm:-mb-8 sm:px-8">
           <p data-status role="alert" class="whitespace-pre-line text-[#b3261e] not-empty:mb-3"></p>
           <div class="flex flex-wrap gap-3">
             <button data-save class={primary}></button>
@@ -544,6 +544,7 @@ const hint = 'mt-1 block text-sm font-normal text-ink-soft';
   let editing: WorkFile | undefined;
   let initial = '';
   let previewUrl = '';
+  let tagOrder: string[] = []; // 最貼切的分類放前面，所以要記住順序，不照畫面排列
 
   const readForm = (): WorkInput => {
     const data = new FormData(form);
@@ -553,7 +554,7 @@ const hint = 'mt-1 block text-sm font-normal text-ink-soft';
       title: text('title'),
       url: text('url'),
       date: text('date'),
-      tags: data.getAll('tags').map(String),
+      tags: [...tagOrder],
       // 摘要是一句話，貼上時夾帶的換行直接拿掉
       summary: text('summary').replace(/\s*\n\s*/g, ''),
       body: text('body').replace(/\r\n/g, '\n'),
@@ -593,7 +594,8 @@ const hint = 'mt-1 block text-sm font-normal text-ink-soft';
     for (const name of ['title', 'url', 'summary', 'body', 'coverCaption'] as const) control(name).value = work?.[name] ?? '';
     control('slug').value = work?.slug ?? '';
     control('date').value = work?.date ?? today;
-    for (const box of form.querySelectorAll<HTMLInputElement>('[name="tags"]')) box.checked = work?.tags.includes(box.value) ?? false;
+    tagOrder = [...(work?.tags ?? [])];
+    for (const box of form.querySelectorAll<HTMLInputElement>('[name="tags"]')) box.checked = tagOrder.includes(box.value);
     showPreview(work?.cover ? rawUrl(snapshot.commit, work.cover) : '');
     updateCounts();
     initial = formState();
@@ -615,10 +617,16 @@ const hint = 'mt-1 block text-sm font-normal text-ink-soft';
 
   closeButton.addEventListener('click', requestClose);
   editor.addEventListener('cancel', (event) => {
+    if (event.target !== editor) return; // 取消選圖片時，檔案欄位也會送出 cancel
     event.preventDefault();
     requestClose();
   });
-  form.addEventListener('input', () => {
+  form.addEventListener('input', (event) => {
+    const box = event.target as HTMLInputElement;
+    if (box.name === 'tags') {
+      tagOrder = tagOrder.filter((tag) => tag !== box.value);
+      if (box.checked) tagOrder.push(box.value);
+    }
     updateCounts();
     if (closeButton.dataset.armed) {
       resetClose();

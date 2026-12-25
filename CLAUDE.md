@@ -37,9 +37,10 @@
    - `url` 完整保留使用者給的網址，包含 `#` 後面的部分。
    - `embed` 可省略。預設 `auto` 會在建置時檢查對方是否允許嵌入，不允許就顯示按鈕卡片。判斷錯誤時才手動設 `always` 或 `never`。
    - `video` 可省略。使用者提供動畫（GIF 或影片）時，用 ffmpeg 轉成 H.264 mp4（`-pix_fmt yuv420p -movflags +faststart`），放在 `portfolio/public/media/<檔名>.mp4`，這裡只寫檔名，作品頁就會直接播放。
+   - `hidden: true` 代表已下架，網站不產生頁面也不列出。移除這一行就會重新上架。
    - `cover` 可省略。有封面圖時放在同一個資料夾，寫成 `cover: ./檔名.webp`；沒有就自動產生干涉條紋圖。
 6. **檢查。** 在 `portfolio/` 執行 `npm run build`，失敗就修正，不可帶著錯誤上架。
-7. **部署。** 先看 `git status`，確認沒有無關檔案或機密，再從 repo 根目錄執行：
+7. **部署。** 使用者也會從管理後台直接推送到 `main`，所以先 `git pull --rebase` 取得最新版本。再看 `git status`，確認沒有無關檔案或機密，再從 repo 根目錄執行：
 
    ```sh
    git add . && git commit -m "上架作品：<標題>" && git push
@@ -47,6 +48,10 @@
 
    推送到 `main` 後，GitHub Actions（`.github/workflows/deploy-portfolio.yml`）會自動部署到 GitHub Pages。確認部署成功再回報。推送失敗時回報原因，不可強制推送。
 8. **回報。** 告訴使用者標題、標籤、導讀全文和作品頁網址。
+
+## 管理後台
+
+`portfolio/src/pages/admin.astro` 是使用者自己管理作品的頁面（網址 `/admin/`），用 GitHub 權杖登入，邏輯在 `portfolio/src/lib/admin/`。頁面要列出作品時一律用 `src/lib/works.ts` 的 `publishedWorks()`，直接用 `getCollection('works')` 會把已下架的作品也放出來。
 
 ## 開發
 
