@@ -5,8 +5,10 @@ import { assetPath, homePath } from '../lib/paths';
 interface Props {
   title?: string;
   description: string;
+  /** 不讓搜尋引擎收錄 */
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, noindex } = Astro.props;
 const siteName = '科普三不五時';
 const fullTitle = title ? `${title}｜${siteName}` : siteName;
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
@@ -19,6 +21,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title ?? siteName} />
     <meta property="og:description" content={description} />

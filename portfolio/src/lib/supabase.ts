@@ -40,22 +40,28 @@ export async function incrementView(slug: string): Promise<number> {
   return Number(data.views);
 }
 
-export async function fetchComments(slug: string): Promise<Comment[]> {
-  const rows: Comment[] = [];
+async function readComments<T>(columns: string, slug?: string): Promise<T[]> {
+  const rows: T[] = [];
   const size = 1000; // Supabase 單次查詢的預設上限
   for (let from = 0; ; from += size) {
-    const { data, error } = await db()
-      .from('comments')
-      .select('id, nickname, content, created_at')
-      .eq('slug', slug)
+    let query = db().from('comments').select(columns);
+    if (slug !== undefined) query = query.eq('slug', slug);
+    const { data, error } = await query
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .range(from, from + size - 1);
     if (error) throw error;
-    rows.push(...(data as Comment[]));
+    rows.push(...(data as T[]));
     if (data.length < size) return rows;
   }
 }
+
+export const fetchComments = (slug: string) =>
+  readComments<Comment>('id, nickname, content, created_at', slug);
+
+/** 所有作品的留言，新的在前。管理後台統計用。 */
+export const fetchAllComments = () =>
+  readComments<Comment & { slug: string }>('id, slug, nickname, content, created_at');
 
 export async function addComment(slug: string, nickname: string, content: string): Promise<void> {
   const { error } = await db().from('comments').insert({ slug, nickname, content });
