@@ -1,0 +1,750 @@
+---
+import Base from '../layouts/Base.astro';
+import { OWNER, REPO } from '../lib/admin/github';
+import { workPath } from '../lib/paths';
+import { TAGS } from '../lib/tags';
+import { SLUG_MAX, SUMMARY_MAX, SUMMARY_MIN, TAGS_MAX } from '../lib/work-rules';
+
+const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({
+  name: 'kepu-admin',
+  description: '科普三不五時管理後台',
+  target_name: OWNER,
+  expires_in: '180',
+  contents: 'write',
+})}`;
+
+const primary = 'inline-flex min-h-12 items-center justify-center rounded-full bg-signal px-6 font-bold text-white hover:bg-signal-deep disabled:opacity-60';
+const secondary = 'inline-flex min-h-11 items-center justify-center rounded-full border border-rule bg-white px-5 font-medium hover:border-ink disabled:opacity-60';
+const danger = 'inline-flex min-h-12 items-center justify-center rounded-full bg-[#b3261e] px-6 font-bold text-white hover:bg-[#8c1d17] disabled:opacity-60';
+const field = 'mt-1 block w-full rounded-xl border border-ink-soft bg-white px-4 py-3 text-base font-normal';
+const hint = 'mt-1 block text-sm font-normal text-ink-soft';
+---
+
+<Base title="作品管理" description="科普三不五時的作品管理後台。" noindex>
+  <div id="admin" data-work-path={workPath('__slug__')} class="shell pt-6 pb-24">
+    <h1 class="text-4xl font-black">作品管理</h1>
+    <noscript><p class="mt-4">這個頁面需要開啟 JavaScript。</p></noscript>
+
+    <section id="login" hidden class="mt-6 max-w-2xl" aria-labelledby="login-title">
+      <h2 id="login-title" class="text-2xl font-extrabold">用 GitHub 權杖登入</h2>
+      <p class="mt-2 text-ink-soft">作品存在你的 GitHub repo，所以用一組只能修改這個 repo 的權杖來登入。第一次使用要先建立：</p>
+      <ol class="mt-4 list-decimal space-y-2 pl-6">
+        <li>開啟<a href={tokenUrl} target="_blank" rel="noopener" class="text-signal underline underline-offset-4">已填好設定的 GitHub 頁面</a>。</li>
+        <li>在 Repository access 選「Only select repositories」，再選 <strong class="break-all">{REPO}</strong>。</li>
+        <li>確認 Permissions 裡的 Contents 是「Read and write」，按 Generate token。</li>
+        <li>複製產生的權杖，貼到下面。</li>
+      </ol>
+      <form class="mt-6 space-y-4">
+        {/* 有帳號欄位，手機的密碼管理才會一起記住權杖 */}
+        <input name="username" value={OWNER} autocomplete="username" readonly tabindex="-1" aria-hidden="true" class="sr-only" />
+        <label class="block font-bold">GitHub 權杖<input name="token" type="password" required autocomplete="current-password" placeholder="github_pat_…" class={field} /></label>
+        <label class="flex min-h-11 items-center gap-3"><input name="remember" type="checkbox" class="size-5" />在這台裝置保持登入</label>
+        <button class={primary}>登入</button>
+        <p data-status role="status" class="min-h-7"></p>
+      </form>
+      <p class="text-sm text-ink-soft">權杖只存在你的瀏覽器，只會傳給 GitHub。不要在別人的裝置上勾選保持登入。</p>
+    </section>
+
+    <div id="panel" hidden>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <button type="button" id="add" class={primary}>新增作品</button>
+        <button type="button" id="reload" class={secondary}>重新整理</button>
+        <button type="button" id="logout" class={secondary}>登出</button>
+      </div>
+      <p id="notice" role="status" class="mt-4 min-h-7"></p>
+
+      <section class="mt-6" aria-labelledby="stats-title">
+        <h2 id="stats-title" class="text-2xl font-extrabold">統計</h2>
+        <dl class="mt-4 grid grid-cols-2 gap-x-8 gap-y-5 border-y border-rule py-5 sm:grid-cols-4">
+          {
+            [
+              ['published', '上架中'],
+              ['hidden', '已下架'],
+              ['views', '總觀看次數'],
+              ['comments', '總留言數'],
+            ].map(([key, label]) => (
+              <div>
+                <dt class="text-ink-soft">{label}</dt>
+                <dd data-stat={key} class="text-3xl font-extrabold">–</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="mt-12" aria-labelledby="works-title">
+        <h2 id="works-title" class="text-2xl font-extrabold">作品</h2>
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+          <input id="search" type="search" placeholder="搜尋標題、摘要或分類" aria-label="搜尋作品" class="min-h-12 rounded-xl border border-ink-soft px-4 text-base" />
+          <select id="status" aria-label="上架狀態" class="min-h-12 rounded-xl border border-ink-soft bg-white px-4 text-base">
+            <option value="">全部狀態</option>
+            <option value="published">上架中</option>
+            <option value="hidden">已下架</option>
+          </select>
+          <select id="sort" aria-label="排序方式" class="min-h-12 rounded-xl border border-ink-soft bg-white px-4 text-base">
+            <option value="date">日期新的在前</option>
+            <option value="views">觀看多的在前</option>
+            <option value="comments">留言多的在前</option>
+          </select>
+        </div>
+        <p id="empty" hidden class="mt-6 text-ink-soft">沒有符合條件的作品。</p>
+        <ul id="works" class="mt-4 divide-y divide-rule"></ul>
+      </section>
+
+      <div class="mt-14 grid gap-14 lg:grid-cols-2">
+        <section aria-labelledby="tags-title">
+          <h2 id="tags-title" class="text-2xl font-extrabold">各分類的觀看次數</h2>
+          <p class="mt-1 text-sm text-ink-soft">一件作品有多個分類時，每個分類都會計入。</p>
+          <table class="mt-4 w-full text-left">
+            <thead class="text-sm text-ink-soft"><tr><th class="py-2 font-medium">分類</th><th class="py-2 pr-4 text-right font-medium">作品</th><th class="w-1/2 py-2 font-medium">觀看</th></tr></thead>
+            <tbody id="tags"></tbody>
+          </table>
+        </section>
+        <section aria-labelledby="recent-title">
+          <h2 id="recent-title" class="text-2xl font-extrabold">最近的留言</h2>
+          <ul id="recent" class="mt-4 divide-y divide-rule"></ul>
+        </section>
+      </div>
+    </div>
+
+    <template id="work-row">
+      <li class="py-6 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-center lg:gap-8">
+        <div>
+          <h3 class="text-xl font-extrabold"><span data-title></span> <span data-hidden class="ml-1 inline-block rounded-full bg-sun px-3 py-0.5 align-middle text-sm font-bold">已下架</span></h3>
+          <p data-meta class="text-sm text-ink-soft"></p>
+          <p data-summary class="mt-1 text-ink-soft"></p>
+        </div>
+        <div class="mt-3 lg:mt-0">
+          <p class="flex justify-between text-sm"><span data-views></span><span data-comments class="text-ink-soft"></span></p>
+          <div class="mt-1 h-2" aria-hidden="true"><div data-bar class="h-full rounded-r bg-signal"></div></div>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2 lg:mt-0">
+          <a data-open target="_blank" class={secondary}>查看<span class="sr-only">（開新分頁）</span></a>
+          <button type="button" data-action="edit" class={secondary}>編輯</button>
+          <button type="button" data-action="toggle" class={secondary}></button>
+          <button type="button" data-action="remove" class:list={[secondary, 'text-[#b3261e]']}>刪除</button>
+        </div>
+      </li>
+    </template>
+
+    <dialog id="editor" aria-labelledby="editor-title" class="m-auto h-dvh max-h-none w-full max-w-none scroll-pb-32 overflow-y-auto bg-white text-ink sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:rounded-2xl">
+      <form novalidate class="space-y-6 p-5 sm:p-8">
+        <h2 id="editor-title" class="text-2xl font-extrabold"></h2>
+        <label class="block font-bold">標題<input name="title" class={field} /></label>
+        <label class="block font-bold">作品網址<input name="url" type="url" inputmode="url" placeholder="https://" class={field} /><span class={hint}>沒有外部網址就留空，作品頁會直接顯示下面的文章。</span></label>
+        <label data-new-only class="block font-bold">網址代稱<input name="slug" maxlength={SLUG_MAX} autocapitalize="none" autocorrect="off" spellcheck="false" class={field} /><span class={hint}>作品頁網址的最後一段，用小寫英文、數字和連字號。上架後不能修改。</span></label>
+        <label class="block font-bold">日期<input name="date" type="date" class={field} /></label>
+        <fieldset>
+          <legend class="font-bold">分類（1 至 {TAGS_MAX} 個，最貼切的先選）</legend>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {
+              TAGS.map((tag) => (
+                <label class="flex min-h-11 cursor-pointer items-center rounded-full border border-rule px-4 font-medium has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-signal">
+                  <input type="checkbox" name="tags" value={tag} class="sr-only" />
+                  {tag}
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <label class="block font-bold">摘要<textarea name="summary" rows="2" class={field}></textarea><span class={hint}>首頁卡片用的一句話，{SUMMARY_MIN} 至 {SUMMARY_MAX} 字。目前 <span data-count="summary">0</span> 字。</span></label>
+        <label class="block font-bold">導讀或文章<textarea name="body" rows="9" class={field}></textarea><span class={hint}>可用 Markdown 語法。有外部網址的作品建議約 150 字。目前 <span data-count="body">0</span> 字。</span></label>
+        <div>
+          <label class="block font-bold">封面圖<input name="cover" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full font-normal file:mr-4 file:min-h-11 file:rounded-full file:border file:border-solid file:border-rule file:bg-white file:px-5 file:font-medium" /></label>
+          <span class={hint}>不選就保留原本的封面；沒有封面時會自動產生干涉條紋圖。</span>
+          <img data-preview alt="封面預覽" hidden class="mt-3 max-h-60 rounded-xl border border-rule" />
+        </div>
+        <label class="block font-bold">封面圖說<input name="coverCaption" class={field} /><span class={hint}>可留空。只有沒有外部網址的文章會顯示。</span></label>
+        <div class="sticky bottom-0 -mx-5 -mb-5 border-t border-rule bg-white px-5 py-4 sm:-mx-8 sm:-mb-8 sm:px-8">
+          <p data-status role="alert" class="whitespace-pre-line text-[#b3261e] not-empty:mb-3"></p>
+          <div class="flex flex-wrap gap-3">
+            <button data-save class={primary}></button>
+            <button type="button" data-close class={secondary}>取消</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="confirm" aria-labelledby="confirm-title" class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-6 text-ink sm:p-8">
+      <h2 id="confirm-title" class="text-2xl font-extrabold"></h2>
+      <p class="mt-3">作品頁和它專用的圖片、影片都會從網站移除，觀看次數和留言仍留在資料庫。</p>
+      <p class="mt-2 text-ink-soft">如果只是暫時不想公開，改用「下架」就能隨時恢復。</p>
+      <p data-status role="alert" class="mt-3 text-[#b3261e]"></p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <button type="button" data-remove class={danger}>刪除作品</button>
+        <button type="button" data-close class={secondary}>取消</button>
+      </div>
+    </dialog>
+  </div>
+</Base>
+
+<style is:global>
+  #admin [hidden] {
+    display: none;
+  }
+  #admin dialog::backdrop {
+    background: rgb(16 35 63 / 0.55);
+  }
+</style>
+
+<script>
+  import { ConflictError, GitHub, GitHubError, rawUrl, type Change, type Snapshot } from '../lib/admin/github';
+  import { prepareCover } from '../lib/admin/image';
+  import {
+    parseWork,
+    removalOf,
+    serialize,
+    setHidden,
+    slugOf,
+    unusedAssets,
+    validate,
+    workFilePath,
+    type WorkFile,
+    type WorkInput,
+  } from '../lib/admin/work-file';
+  import { fetchAllComments, fetchViews } from '../lib/supabase';
+
+  const TOKEN_KEY = 'kepu-admin-token';
+  const find = <T extends HTMLElement>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)!;
+  const root = find('#admin');
+  const login = find('#login');
+  const loginForm = find<HTMLFormElement>('form', login);
+  const loginStatus = find('[data-status]', login);
+  const panel = find('#panel');
+  const notice = find('#notice');
+  const editor = find<HTMLDialogElement>('#editor');
+  const form = find<HTMLFormElement>('form', editor);
+  const editorStatus = find('[data-status]', editor);
+  const saveButton = find<HTMLButtonElement>('[data-save]', editor);
+  const closeButton = find<HTMLButtonElement>('[data-close]', editor);
+  const preview = find<HTMLImageElement>('[data-preview]', editor);
+  const confirm = find<HTMLDialogElement>('#confirm');
+  const confirmStatus = find('[data-status]', confirm);
+  const removeButton = find<HTMLButtonElement>('[data-remove]', confirm);
+  const search = find<HTMLInputElement>('#search');
+  const statusFilter = find<HTMLSelectElement>('#status');
+  const sort = find<HTMLSelectElement>('#sort');
+  const number = (value: number) => value.toLocaleString('zh-TW');
+  const time = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short' });
+  const control = <T extends HTMLInputElement | HTMLTextAreaElement>(name: string) => form.elements.namedItem(name) as T;
+
+  let github: GitHub | null = null;
+  let snapshot: Snapshot = { commit: '', files: new Map() };
+  let works: WorkFile[] = [];
+  let views: Map<string, number> | null = null;
+  let comments: Awaited<ReturnType<typeof fetchAllComments>> | null = null;
+  let commentCounts = new Map<string, number>();
+  let busy = false;
+
+  // ── 登入 ──────────────────────────────────────────
+
+  function readToken() {
+    try {
+      return sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null; // 瀏覽器停用儲存空間時，每次都重新登入
+    }
+  }
+
+  function storeToken(token: string | null, remember = false) {
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(TOKEN_KEY);
+      if (token) (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+    } catch {
+      // 存不了就只在這次開啟期間有效
+    }
+  }
+
+  function showLogin(message = '') {
+    github = null;
+    watching = '';
+    storeToken(null);
+    if (editor.open) editor.close();
+    if (confirm.open) confirm.close();
+    panel.hidden = true;
+    login.hidden = false;
+    loginStatus.textContent = message;
+  }
+
+  function explain(error: unknown): string {
+    console.error(error);
+    if (error instanceof ConflictError) return '這件作品在別處被改過了。請關閉視窗、重新整理後再改一次，以免蓋掉較新的內容。';
+    if (error instanceof GitHubError) {
+      if (error.status === 401) return '權杖無效或已過期，請重新建立一組。';
+      if (error.status === 403 || error.status === 404)
+        return '這組權杖不能修改網站。請確認已選對 repo，且 Contents 是「Read and write」。';
+      return `GitHub 沒有接受這次操作（${error.status}：${error.message}）。`;
+    }
+    if (error instanceof TypeError) return '連不上網路，請稍後再試。';
+    return error instanceof Error ? error.message : '發生未知的錯誤，請重新整理後再試。';
+  }
+
+  /** 權杖失效時回到登入畫面，其他錯誤顯示在指定的位置。 */
+  function fail(error: unknown, target: HTMLElement) {
+    const message = explain(error);
+    // 編輯中不強制登出，避免寫到一半的內容消失
+    if (error instanceof GitHubError && error.status === 401 && !editor.open) showLogin(message);
+    else target.textContent = message;
+  }
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(loginForm);
+    const token = String(data.get('token')).trim();
+    const button = find<HTMLButtonElement>('button', loginForm);
+    button.disabled = true;
+    loginStatus.textContent = '確認權杖中';
+    try {
+      const candidate = new GitHub(token);
+      await candidate.checkWritable();
+      github = candidate;
+      storeToken(token, data.has('remember'));
+      loginForm.reset();
+      await start();
+    } catch (error) {
+      loginStatus.textContent = explain(error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  find('#logout').addEventListener('click', () => showLogin('已登出。'));
+
+  // ── 讀取資料 ──────────────────────────────────────
+
+  async function loadWorks() {
+    const next = await github!.snapshot();
+    const broken: string[] = [];
+    const loaded = await Promise.all(
+      [...next.files].map(async ([path, sha]) => {
+        if (slugOf(path) === null) return null;
+        const source = await github!.text(sha);
+        try {
+          return parseWork(path, sha, source);
+        } catch (error) {
+          console.error(path, error);
+          broken.push(path);
+          return null;
+        }
+      }),
+    );
+    snapshot = next;
+    works = loaded.filter((work) => work !== null);
+    if (broken.length) notice.textContent = `有檔案格式錯誤、無法顯示：${broken.join('、')}`;
+  }
+
+  async function loadStats() {
+    // 統計讀不到時不影響作品管理，畫面會顯示「讀不到」。
+    const [viewResult, commentResult] = await Promise.allSettled([fetchViews(), fetchAllComments()]);
+    views = viewResult.status === 'fulfilled' ? viewResult.value : null;
+    comments = commentResult.status === 'fulfilled' ? commentResult.value : null;
+    commentCounts = new Map();
+    for (const { slug } of comments ?? []) commentCounts.set(slug, (commentCounts.get(slug) ?? 0) + 1);
+  }
+
+  async function start() {
+    notice.textContent = '讀取作品中';
+    login.hidden = true;
+    panel.hidden = false;
+    try {
+      notice.textContent = '讀取作品中';
+      const stats = loadStats();
+      await loadWorks();
+      await stats;
+      if (notice.textContent === '讀取作品中') notice.textContent = '';
+      render();
+    } catch (error) {
+      fail(error, notice);
+    }
+  }
+
+  // ── 畫面 ──────────────────────────────────────────
+
+  const viewsOf = (work: WorkFile) => views?.get(work.slug) ?? 0;
+  const commentsOf = (work: WorkFile) => commentCounts.get(work.slug) ?? 0;
+  const byDate = (a: WorkFile, b: WorkFile) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug);
+
+  function setBar(bar: HTMLElement, value: number, max: number) {
+    bar.style.width = `${max ? (value / max) * 100 : 0}%`;
+  }
+
+  function renderStats() {
+    const set = (key: string, value: number | null) => {
+      find(`[data-stat="${key}"]`).textContent = value === null ? '讀不到' : number(value);
+    };
+    const hidden = works.filter((work) => work.hidden).length;
+    set('published', works.length - hidden);
+    set('hidden', hidden);
+    set('views', views && works.reduce((sum, work) => sum + viewsOf(work), 0));
+    set('comments', comments && works.reduce((sum, work) => sum + commentsOf(work), 0));
+  }
+
+  function renderWorks() {
+    const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = works
+      .filter((work) => {
+        if (statusFilter.value && (statusFilter.value === 'hidden') !== work.hidden) return false;
+        const text = [work.title, work.summary, work.slug, ...work.tags].join(' ').toLowerCase();
+        return words.every((word) => text.includes(word));
+      })
+      .sort((a, b) => {
+        if (sort.value === 'views') return viewsOf(b) - viewsOf(a) || byDate(a, b);
+        if (sort.value === 'comments') return commentsOf(b) - commentsOf(a) || byDate(a, b);
+        return byDate(a, b);
+      });
+    const max = Math.max(...works.map(viewsOf));
+    const template = find<HTMLTemplateElement>('#work-row');
+    find('#works').replaceChildren(
+      ...shown.map((work) => {
+        const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        row.dataset.slug = work.slug;
+        find('[data-title]', row).textContent = work.title;
+        find('[data-hidden]', row).hidden = !work.hidden;
+        find('[data-meta]', row).textContent = `${work.date}　${work.tags.join('、')}`;
+        find('[data-summary]', row).textContent = work.summary;
+        find('[data-views]', row).textContent = views ? `觀看 ${number(viewsOf(work))} 次` : '讀不到觀看次數';
+        find('[data-comments]', row).textContent = comments ? `${number(commentsOf(work))} 則留言` : '讀不到留言數';
+        setBar(find('[data-bar]', row), viewsOf(work), max);
+        const open = find<HTMLAnchorElement>('[data-open]', row);
+        open.href = root.dataset.workPath!.replace('__slug__', work.slug);
+        open.hidden = work.hidden;
+        find('[data-action="toggle"]', row).textContent = work.hidden ? '重新上架' : '下架';
+        for (const button of row.querySelectorAll('button')) button.setAttribute('aria-label', `${button.textContent}：${work.title}`);
+        return row;
+      }),
+    );
+    find('#empty').hidden = shown.length > 0;
+  }
+
+  function renderTags() {
+    const totals = new Map<string, { count: number; views: number }>();
+    for (const work of works) {
+      for (const tag of work.tags) {
+        const total = totals.get(tag) ?? { count: 0, views: 0 };
+        total.count++;
+        total.views += viewsOf(work);
+        totals.set(tag, total);
+      }
+    }
+    const rows = [...totals].sort(([, a], [, b]) => b.views - a.views || b.count - a.count);
+    const max = Math.max(...rows.map(([, total]) => total.views));
+    find('#tags').replaceChildren(
+      ...rows.map(([tag, total]) => {
+        const row = document.createElement('tr');
+        const name = document.createElement('th');
+        name.scope = 'row';
+        name.className = 'py-2 font-medium';
+        name.textContent = tag;
+        const count = document.createElement('td');
+        count.className = 'py-2 pr-4 text-right tabular-nums';
+        count.textContent = number(total.count);
+        const cell = document.createElement('td');
+        cell.className = 'py-2';
+        const line = document.createElement('div');
+        line.className = 'flex items-center gap-2 tabular-nums';
+        const track = document.createElement('div');
+        track.className = 'h-3 flex-1';
+        const bar = document.createElement('div');
+        bar.className = 'h-full rounded-r bg-signal';
+        setBar(bar, total.views, max);
+        track.append(bar);
+        const value = document.createElement('span');
+        value.className = 'min-w-10 text-right';
+        value.textContent = views ? number(total.views) : '讀不到';
+        line.append(track, value);
+        cell.append(line);
+        row.append(name, count, cell);
+        return row;
+      }),
+    );
+  }
+
+  // 訪客留言一律用 textContent 寫入，不會被當成 HTML 執行。
+  function renderRecent() {
+    const titles = new Map(works.map((work) => [work.slug, work.title]));
+    const items = (comments ?? []).slice(0, 5).map((comment) => {
+      const item = document.createElement('li');
+      item.className = 'py-4';
+      const head = document.createElement('p');
+      head.className = 'text-sm text-ink-soft [overflow-wrap:anywhere]';
+      head.textContent = `${comment.nickname}，${time.format(new Date(comment.created_at))}，${titles.get(comment.slug) ?? '已刪除的作品'}`;
+      const body = document.createElement('p');
+      body.className = 'mt-1 whitespace-pre-line [overflow-wrap:anywhere]';
+      body.textContent = comment.content;
+      item.append(head, body);
+      return item;
+    });
+    if (!items.length) {
+      const item = document.createElement('li');
+      item.className = 'py-4 text-ink-soft';
+      item.textContent = comments ? '還沒有留言。' : '暫時讀不到留言。';
+      items.push(item);
+    }
+    find('#recent').replaceChildren(...items);
+  }
+
+  function render() {
+    renderStats();
+    renderWorks();
+    renderTags();
+    renderRecent();
+  }
+
+  // ── 儲存與部署 ────────────────────────────────────
+
+  let watching = '';
+
+  async function watchDeployment(commit: string, done: string) {
+    const client = github;
+    watching = commit;
+    const say = (message: string) => {
+      if (watching === commit) notice.textContent = message;
+    };
+    say(`${done}網站更新中，約需 1 至 2 分鐘。`);
+    for (let i = 0; i < 40 && watching === commit; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 8000));
+      const run = await client!.deployment(commit).catch(() => null); // 查不到就下次再查
+      if (run?.status !== 'completed' || watching !== commit) continue;
+      if (run.conclusion === 'success') return say(`${done}網站已更新。`);
+      if (run.conclusion === 'cancelled') return say(`${done}之後又有新的修改，會一起更新到網站。`);
+      say(`${done}但網站更新失敗，線上仍是舊的內容。`);
+      const link = document.createElement('a');
+      link.href = run.html_url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'text-signal underline underline-offset-4';
+      link.textContent = '查看錯誤紀錄';
+      notice.append(link);
+      return;
+    }
+    say(`${done}還沒收到網站更新完成的消息，請稍後重新整理網站確認。`);
+  }
+
+  /** 送出變更。成功回傳 true，失敗時把原因寫到 target。 */
+  async function submit(message: string, changes: Change[], guard: { path: string; sha?: string }, done: string, target: HTMLElement) {
+    if (busy) return false;
+    busy = true;
+    try {
+      const commit = await github!.commit(message, changes, guard);
+      void watchDeployment(commit, done);
+      // 已經存好了，這裡讀取失敗不能說成儲存失敗。
+      await loadWorks().then(render, (error) => console.error('重新讀取失敗', error));
+      return true;
+    } catch (error) {
+      fail(error, target);
+      return false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  // ── 編輯 ──────────────────────────────────────────
+
+  let editing: WorkFile | undefined;
+  let initial = '';
+  let previewUrl = '';
+  let tagOrder: string[] = []; // 最貼切的分類放前面，所以要記住順序，不照畫面排列
+
+  const readForm = (): WorkInput => {
+    const data = new FormData(form);
+    const text = (name: string) => String(data.get(name) ?? '').trim();
+    return {
+      slug: editing?.slug ?? text('slug'),
+      title: text('title'),
+      url: text('url'),
+      date: text('date'),
+      tags: [...tagOrder],
+      // 摘要是一句話，貼上時夾帶的換行直接拿掉
+      summary: text('summary').replace(/\s*\n\s*/g, ''),
+      body: text('body').replace(/\r\n/g, '\n'),
+      coverCaption: text('coverCaption'),
+    };
+  };
+  const formState = () => JSON.stringify([readForm(), control<HTMLInputElement>('cover').files!.length]);
+
+  function showPreview(source: string) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = source.startsWith('blob:') ? source : '';
+    preview.hidden = !source;
+    if (source) preview.src = source;
+    else preview.removeAttribute('src');
+  }
+
+  function updateCounts() {
+    const input = readForm();
+    find('[data-count="summary"]', editor).textContent = String(input.summary.length);
+    find('[data-count="body"]', editor).textContent = String(input.body.length);
+  }
+
+  function resetClose() {
+    closeButton.textContent = '取消';
+    delete closeButton.dataset.armed;
+  }
+
+  function openEditor(work?: WorkFile) {
+    editing = work;
+    form.reset();
+    editorStatus.textContent = '';
+    resetClose();
+    find('#editor-title').textContent = work ? '編輯作品' : '新增作品';
+    saveButton.textContent = work ? '儲存修改' : '上架作品';
+    find('[data-new-only]', editor).hidden = work !== undefined;
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+    for (const name of ['title', 'url', 'summary', 'body', 'coverCaption'] as const) control(name).value = work?.[name] ?? '';
+    control('slug').value = work?.slug ?? '';
+    control('date').value = work?.date ?? today;
+    tagOrder = [...(work?.tags ?? [])];
+    for (const box of form.querySelectorAll<HTMLInputElement>('[name="tags"]')) box.checked = tagOrder.includes(box.value);
+    showPreview(work?.cover ? rawUrl(snapshot.commit, work.cover) : '');
+    updateCounts();
+    initial = formState();
+    editor.showModal();
+    editor.scrollTop = 0;
+  }
+
+  /** 有改過內容時，第一次按取消只提醒，再按一次才真的關閉。 */
+  function requestClose() {
+    if (busy) return;
+    if (formState() !== initial && !closeButton.dataset.armed) {
+      closeButton.dataset.armed = 'true';
+      closeButton.textContent = '放棄修改';
+      editorStatus.textContent = '修改還沒儲存。再按一次就會放棄。';
+      return;
+    }
+    editor.close();
+  }
+
+  closeButton.addEventListener('click', requestClose);
+  editor.addEventListener('cancel', (event) => {
+    if (event.target !== editor) return; // 取消選圖片時，檔案欄位也會送出 cancel
+    event.preventDefault();
+    requestClose();
+  });
+  form.addEventListener('input', (event) => {
+    const box = event.target as HTMLInputElement;
+    if (box.name === 'tags') {
+      tagOrder = tagOrder.filter((tag) => tag !== box.value);
+      if (box.checked) tagOrder.push(box.value);
+    }
+    updateCounts();
+    if (closeButton.dataset.armed) {
+      resetClose();
+      editorStatus.textContent = '';
+    }
+  });
+  control<HTMLInputElement>('cover').addEventListener('change', (event) => {
+    const file = (event.target as HTMLInputElement).files![0];
+    showPreview(file ? URL.createObjectURL(file) : editing?.cover ? rawUrl(snapshot.commit, editing.cover) : '');
+  });
+  addEventListener('beforeunload', (event) => {
+    if (busy || (editor.open && formState() !== initial)) event.preventDefault();
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const work = editing;
+    const input = readForm();
+    const problems = validate(input, snapshot.files, !work);
+    if (problems.length) {
+      editorStatus.textContent = problems.join('\n');
+      return;
+    }
+    if (work && formState() === initial) return editor.close();
+
+    const label = saveButton.textContent;
+    saveButton.disabled = true;
+    saveButton.textContent = '儲存中';
+    editorStatus.textContent = '';
+    try {
+      const changes: Change[] = [];
+      let cover: string | undefined;
+      const file = control<HTMLInputElement>('cover').files![0];
+      if (file) {
+        const image = await prepareCover(file);
+        cover = `${input.slug}.${image.extension}`;
+        const path = workFilePath(input.slug).replace(/\.md$/, `.${image.extension}`);
+        changes.push({ path, content: { base64: image.base64 } });
+        if (work?.cover && work.cover !== path) {
+          // 舊封面若還用在內文或其他作品就留著
+          const others = [...works.filter((other) => other !== work), { ...work, cover: undefined, body: input.body }];
+          changes.push(...unusedAssets([work.cover], others, snapshot.files));
+        }
+      }
+      changes.push({ path: workFilePath(input.slug), content: serialize(input, work, cover) });
+      const saved = await submit(
+        `${work ? '修改作品' : '上架作品'}：${input.title}`,
+        changes,
+        { path: workFilePath(input.slug), sha: work?.sha },
+        `${work ? '已儲存' : '已上架'}「${input.title}」。`,
+        editorStatus,
+      );
+      if (saved) editor.close();
+    } catch (error) {
+      fail(error, editorStatus);
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = label;
+    }
+  });
+
+  // ── 上下架與刪除 ──────────────────────────────────
+
+  let removing: WorkFile | undefined;
+
+  find('#works').addEventListener('click', async (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-action]');
+    const work = button && works.find((item) => item.slug === button.closest('li')!.dataset.slug);
+    if (!button || !work || busy) return;
+    if (button.dataset.action === 'edit') return openEditor(work);
+    if (button.dataset.action === 'remove') {
+      removing = work;
+      find('#confirm-title').textContent = `刪除「${work.title}」？`;
+      confirmStatus.textContent = '';
+      confirm.showModal();
+      return;
+    }
+    const verb = work.hidden ? '重新上架' : '下架';
+    button.disabled = true;
+    notice.textContent = `${verb}中`;
+    const change = { path: work.path, content: setHidden(work, !work.hidden) };
+    await submit(`${verb}作品：${work.title}`, [change], work, `已${verb}「${work.title}」。`, notice);
+    button.disabled = false;
+  });
+
+  removeButton.addEventListener('click', async () => {
+    const work = removing!;
+    removeButton.disabled = true;
+    confirmStatus.textContent = '';
+    const removed = await submit(
+      `刪除作品：${work.title}`,
+      removalOf(work, works, snapshot.files),
+      work,
+      `已刪除「${work.title}」。`,
+      confirmStatus,
+    );
+    removeButton.disabled = false;
+    if (removed) confirm.close();
+  });
+  find('[data-close]', confirm).addEventListener('click', () => confirm.close());
+
+  // ── 啟動 ──────────────────────────────────────────
+
+  find('#add').addEventListener('click', () => openEditor());
+  find('#reload').addEventListener('click', () => {
+    watching = '';
+    void start();
+  });
+  search.addEventListener('input', renderWorks);
+  statusFilter.addEventListener('change', renderWorks);
+  sort.addEventListener('change', renderWorks);
+
+  const saved = readToken();
+  if (saved) {
+    github = new GitHub(saved);
+    void start();
+  } else {
+    showLogin();
+  }
+</script>

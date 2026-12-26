@@ -1,11 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import Hero from '../components/Hero.astro';
 import WorkCard from '../components/WorkCard.astro';
 import Base from '../layouts/Base.astro';
 import { TAGS } from '../lib/tags';
+import { publishedWorks } from '../lib/works';
 
-const works = (await getCollection('works')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const works = (await publishedWorks()).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const tags = TAGS.filter((tag) => works.some((work) => work.data.tags.includes(tag)));
 ---
 
